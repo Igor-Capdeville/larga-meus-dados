@@ -27,6 +27,8 @@ Só isso. Sem conta, sem assinatura, sem IA obrigatória.
 
 ## Como usar
 
+> **Primeira vez?** Veja o passo a passo completo em [COMO-USAR.md](COMO-USAR.md).
+
 Baixe o ZIP (botão verde **Code**, depois **Download ZIP**), descompacte, abra um terminal nessa pasta e rode:
 
 ```
