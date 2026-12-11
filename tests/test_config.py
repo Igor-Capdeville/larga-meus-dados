@@ -138,3 +138,21 @@ class ConfigTests(FdbCase):
         self.assertEqual(summary[0]['To'], 'ana@example.com')
         self.assertIn('Situação geral', summary[0].get_content())
         self.assertIn('Resumo enviado para ana@example.com', shown.getvalue())
+
+
+class McpDeadlineTests(FdbCase):
+    def test_an_ai_gets_every_open_deadline_with_an_id_that_never_changes(self):
+        from larga_meus_dados import mcp_server, person
+        state = storage.load()
+        person.set_profile(state, 'Ana Exemplo', 'ana@example.com', '', '', '', 'brazil')
+        state['brokers'] = dict(BR)
+        request = tracker.prepare(state, 1)[0]
+        tracker.mark_sent(state, [request['ref']])
+        storage.save(state)
+        first = mcp_server.call_tool('lmd_deadlines', {})
+        again = mcp_server.call_tool('lmd_deadlines', {})
+        self.assertEqual(len(first['deadlines']), 1)
+        self.assertEqual(first['deadlines'][0]['id'], request['ref'] + '-prazo')
+        self.assertEqual(first['deadlines'], again['deadlines'])
+        self.assertTrue(first['calendar_file'].endswith('prazos.ics'))
+        self.assertIn('lmd_deadlines', [tool[0] for tool in mcp_server.TOOLS])

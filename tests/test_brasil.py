@@ -76,6 +76,12 @@ class BrasilTests(FdbCase):
         self.assertEqual(made[0]['broker'], 'more-br')
         self.assertIn('Encarregado', made[0]['body'])
 
+    def test_a_brazilian_protocol_number_is_kept(self):
+        for text, number in (('Recebemos sua solicitação. Protocolo 556677.', '556677'), ('Seu chamado nº 2026-ABC123 foi aberto.', '2026-ABC123'),
+                             ('Protocolo: LGPD-99881', 'LGPD-99881')):
+            with self.subTest(text=text):
+                self.assertEqual(replies.their_ref(text), number)
+
     def test_free_steps_for_brazil_each_link_an_official_page(self):
         steps = person.more(self.state)
         self.assertTrue(any('naomeperturbe.com.br' in step for step in steps))

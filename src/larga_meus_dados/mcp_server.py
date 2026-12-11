@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-from . import VERSION, errors, formcheck, inbound, laws, pages, person, records, registry, replies, roster, storage, tracker
+from . import VERSION, clock, config, errors, formcheck, inbound, laws, pages, person, records, registry, replies, report, roster, storage, tracker
 
 
 TOOLS = [
@@ -39,6 +39,9 @@ TOOLS = [
     ('lmd_business', 'Companies that sell the contact details of people at work (name, job, work email and phone) to sales teams. They are on the list, but nobody writes to them unless the person chooses to. '
      'Leave out "on" to see where things stand. Ask the person before turning it on or off; never decide it for them. Turned off, unsent first letters to them are thrown away.', {'on': '"yes" to write to them too, "no" to stop'}, []),
     ('lmd_chase','Write reminders for brokers past their deadline, and list where to complain about the ones that refused twice.', {}, []),
+    ('lmd_deadlines', 'Every open deadline: the day each sent request must be answered by, and the end of each final notice. Each has an id that never changes: '
+     'use it to keep a calendar in step (look for an event that carries the id before creating one, update it if the date moved, and remove events whose id is no longer listed). '
+     'Also writes prazos.ics, a calendar file the person can import anywhere.', {}, []),
 ]
 
 
@@ -60,7 +63,12 @@ def run_tool(name, args):
         'lmd_skip_brokers': lambda: roster.skip_brokers(state, args.get('text', ''), str(args.get('undo', '')).strip().lower() in ('yes', 'true', '1')),
         'lmd_mark_sent': lambda: {'marked_sent': tracker.record_sent(state, [r.strip() for r in str(args.get('refs', '')).split(',') if r.strip()])},
         'lmd_read_reply': lambda: replies.read_reply(state, str(args.get('ref', '')).strip(), args.get('text', '')),
-        'lmd_routine': lambda: tracker.routine(state, int(args.get('limit') or 20), read=str(args.get('read_inbox', '')).strip().lower() in ('yes', 'true', '1')),
+        # Sem envio daqui: a IA pergunta antes de mandar qualquer e-mail. O resto segue o config.ini da pessoa.
+        'lmd_routine': lambda: tracker.routine(state, int(args.get('limit') or config.number('rotina', 'cartas_novas_por_rodada', 20)),
+                                               read=str(args.get('read_inbox', '')).strip().lower() in ('yes', 'true', '1') or config.flag('rotina', 'ler_respostas') and bool(os.environ.get('LMD_SMTP_PASS'))),
+        'lmd_deadlines': lambda: {'deadlines': [{'id': uid, 'date': clock.day(when), 'title': title, 'description': about, 'ref': ref, 'broker': broker}
+                                                for uid, when, title, about, ref, broker in report.deadlines(state)],
+                                  'calendar_file': report.write_calendar(state)},
         'lmd_more': lambda: {'steps': person.more(state)}, 'lmd_apps': lambda: {'platforms': roster.apps(state, args.get('text', ''))}, 'lmd_teach': lambda: replies.teach(state, str(args.get('kind', '')).strip(), args.get('phrase', '')),
     }
     if name in simple:

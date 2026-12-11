@@ -50,21 +50,27 @@ def ics_escape(text):
     return str(text).replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
 
 
-def calendar(state):
-    """Um evento de dia inteiro no prazo de cada pedido em aberto, e no fim de cada aviso final. Abre em qualquer
-    calendário (Google, Outlook, Apple). Cada evento tem um UID fixo, então importar de novo atualiza em vez de duplicar."""
+def deadlines(state):
+    """Cada prazo em aberto: o fim do prazo de resposta de um pedido enviado, e o fim de cada aviso final.
+    Devolve (id, data em segundos, título, descrição, referência, empresa); o id não muda entre execuções."""
     events = []
     for request in sorted(state['requests'].values(), key=lambda r: r['ref']):
         broker = state['brokers'].get(request['broker'], {}).get('name', request['broker'])
         if request['state'] in ('sent', 'acknowledged', 'answered') and request.get('due_at'):
             events.append((request['ref'] + '-prazo', request['due_at'], 'Prazo LGPD: ' + broker,
-                           'Pedido ' + request['ref'] + ' (' + tracker.STATE_WORDS.get(request['state'], request['state']) + '). Se não responderem, rode "cobrar".'))
+                           'Pedido ' + request['ref'] + ' (' + tracker.STATE_WORDS.get(request['state'], request['state']) + '). Se não responderem, rode "cobrar".', request['ref'], broker))
         if request.get('notice_due') and request['state'] not in ('done', 'no_record'):
             events.append((request['ref'] + '-aviso', request['notice_due'], 'Fim do aviso final: ' + broker,
-                           'Pedido ' + request['ref'] + '. Sem resposta, rode "cobrar" para ver como reclamar na ANPD.'))
+                           'Pedido ' + request['ref'] + '. Sem resposta, rode "cobrar" para ver como reclamar na ANPD.', request['ref'], broker))
+    return events
+
+
+def calendar(state):
+    """Um evento de dia inteiro em cada prazo de deadlines(). Abre em qualquer calendário (Google, Outlook, Apple).
+    Cada evento tem um UID fixo, então importar de novo atualiza em vez de duplicar."""
     stamp = clock.day(clock.now()).replace('-', '') + 'T000000Z'
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//larga-meus-dados//prazos//PT-BR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Prazos larga-meus-dados']
-    for uid, when, title, about in events:
+    for uid, when, title, about, _, _ in deadlines(state):
         day = clock.day(when).replace('-', '')
         lines += ['BEGIN:VEVENT', 'UID:' + uid + '@larga-meus-dados', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day,
                   'SUMMARY:' + ics_escape(title), 'DESCRIPTION:' + ics_escape(about), 'END:VEVENT']

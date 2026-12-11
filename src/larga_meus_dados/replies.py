@@ -232,7 +232,7 @@ def classify(text, learned=()):
 # DSR-10447", "Your request (12345) has been received", "[#REQ-237981]". Quoting it in a follow-up or a complaint shows the request entered their system. A
 # number has a digit and at least four characters; ours (req-...) and dates are not theirs. Not "confirmation" or
 # "code": those are what a broker sends to verify you, not a number for the request.
-THEIR_LABEL = r'\b(?:ticket|case|request|reference|ref|incident|inquiry|enquiry|submission|dsar|dsr)(?:\s*(?:number|no\.?|num|id))?(?:\s+is)?\s*[:#]?\s*\(?#?\s*([A-Za-z0-9][\w-]{3,40})'
+THEIR_LABEL = r'\b(?:ticket|case|request|reference|ref|incident|inquiry|enquiry|submission|dsar|dsr|protocolo|chamado|atendimento)(?:\s*(?:number|no\.?|num|id|n[º°o]\.?|número))?(?:\s+(?:is|é))?\s*[:#]?\s*\(?#?\s*([A-Za-z0-9][\w-]{3,40})'
 THEIR_STAMP = r'#([A-Za-z]{2,8}-\d{3,})\b|\b((?:DSAR|DSR|REQ|CASE|TKT|INC)-\d{4,})\b'
 
 

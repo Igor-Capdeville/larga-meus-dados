@@ -184,6 +184,8 @@ O comando `mais` mostra, para quem mora no Brasil:
 
 ## Usar com a sua IA
 
+> **Com o Claude:** conexão local ou pelo SSH até o seu servidor, a skill pronta e a agenda de prazos estão em [USAR-COM-CLAUDE.md](USAR-COM-CLAUDE.md).
+
 A ferramenta também é um servidor MCP. Adicione isto às configurações de MCP do seu app de IA, com o caminho real do arquivo:
 
 ```json
