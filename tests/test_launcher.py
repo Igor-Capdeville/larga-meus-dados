@@ -20,7 +20,7 @@ LAUNCHER = Path(__file__).resolve().parent.parent / 'larga_meus_dados.py'
 def launch(*args, flags=('-I',), **options):
     """Run a fresh Python. -I: it sees nothing of this test run. Without it, it starts the way a person types
     `python larga_meus_dados.py`, the script's own folder searched first; -S leaves out whatever is installed."""
-    done = subprocess.run([sys.executable, *flags, *map(str, args)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, **options)
+    done = subprocess.run([sys.executable, '-X', 'utf8', *flags, *map(str, args)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, **options)
     return done.returncode, done.stdout + done.stderr
 
 

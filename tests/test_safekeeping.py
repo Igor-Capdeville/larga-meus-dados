@@ -25,7 +25,7 @@ SRC = str(Path(__file__).resolve().parent.parent / 'src')
 
 def another_run(code):
     """A second copy of the tool, started while this one is at work. LMD_HOME is inherited from the test."""
-    return subprocess.run([sys.executable, '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from larga_meus_dados import main, storage, errors\n' + code, SRC],
+    return subprocess.run([sys.executable, '-X', 'utf8', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from larga_meus_dados import main, storage, errors\n' + code, SRC],
                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
 
 
@@ -78,7 +78,7 @@ class SafekeepingTests(FdbCase):
                            '    import subprocess\n'
                            '    code = "import sys; sys.path.insert(0, sys.argv[1]); from larga_meus_dados import storage, mcp_server; storage.LOCK_WAIT = 0; '
                            'print(mcp_server.mcp_line(sys.argv[2])[\'result\'][\'content\'][0][\'text\'])"\n'
-                           '    print(subprocess.run([sys.executable, "-c", code, sys.argv[1], \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lmd_status"}}\'], capture_output=True, text=True).stdout)')
+                           '    print(subprocess.run([sys.executable, "-X", "utf8", "-c", code, sys.argv[1], \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lmd_status"}}\'], capture_output=True, text=True).stdout)')
         self.assertIn('Outra execução desta ferramenta ainda está trabalhando', held.stdout, held.stderr)
 
     @unittest.skipUnless(os.name == 'posix', 'file modes are a POSIX thing')
