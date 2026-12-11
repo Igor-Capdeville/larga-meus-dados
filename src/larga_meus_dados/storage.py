@@ -8,7 +8,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import errors, pages
+from . import config, errors, pages
 
 
 # The lists shipped with the tool: brokers.json, more_brokers.json, platforms.json and learned.json.
@@ -38,7 +38,7 @@ def load():
     that would forget every letter that went out, and write them all again."""
     file = home() / 'state.json'
     if not file.exists():
-        return {'profile': None, 'brokers': {}, 'requests': {}}
+        return config.apply({'profile': None, 'brokers': {}, 'requests': {}})
     try:
         state = json.loads(file.read_text(encoding='utf-8'))
     except ValueError:
@@ -47,7 +47,7 @@ def load():
         state = damaged(file, file.with_suffix('.bak'))
     for key, empty in (('profile', None), ('brokers', {}), ('requests', {})):
         state.setdefault(key, empty)
-    return state
+    return config.apply(state)
 
 
 def damaged(file, backup):
@@ -74,6 +74,8 @@ def save(state):
         only_you(file.with_suffix('.bak'), 0o600)
     os.replace(temp, file)
     pages.refresh_pages(state)
+    from . import report  # aqui dentro: o relatório usa este módulo
+    report.refresh(state)
 
 
 LOCK_WAIT = 10  # seconds a run waits for another to finish before it says so and stops

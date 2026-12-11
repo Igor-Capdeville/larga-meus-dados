@@ -62,6 +62,7 @@ Cada item do menu também é um comando, com nome em português (o nome em ingl�
 | `situacao` | como está tudo |
 | `mais` | passos oficiais gratuitos além dos data brokers |
 | `auto` | a rotina inteira; dá para agendar |
+| `configurar-automacao` | cria o `config.ini`, que decide como o `auto` age |
 
 Veja todos com `python larga_meus_dados.py --help`.
 
@@ -101,6 +102,8 @@ Para os **birôs de crédito**, a carta também pede o cancelamento do **Cadastr
 **Deixar a ferramenta enviar.** Rode `python larga_meus_dados.py enviar`. Ela envia pela sua própria caixa e já conhece Gmail, Yahoo e iCloud. Ela pede uma *senha de app*, que você cria nas configurações de segurança da sua conta depois de ligar a verificação em duas etapas. A senha é usada uma vez e nunca é salva. (Outlook e Hotmail não aceitam senha de app; use a página de envio.)
 
 ## Agendar
+
+> **Quer deixar rodando num servidor, com resumo semanal por e-mail?** Veja [AUTOMACAO.md](AUTOMACAO.md): o arquivo `config.ini` decide o que a rotina faz.
 
 Um comando faz tudo o que não precisa de decisão sua:
 

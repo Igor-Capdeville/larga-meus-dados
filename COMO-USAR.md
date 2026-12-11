@@ -77,6 +77,8 @@ Para rodar tudo de forma agendada, uma vez por semana:
 python larga_meus_dados.py auto
 ```
 
+O que o `auto` faz (quantas cartas, se envia, se lê as respostas, se manda um resumo para você) é decidido no arquivo `config.ini`. O guia completo, com servidor, está em [AUTOMACAO.md](AUTOMACAO.md).
+
 ## Duas coisas para saber
 
 - **CPF:** as cartas não levam CPF de propósito. Muitas empresas brasileiras vão pedir o CPF para achar o cadastro. Para os birôs de crédito, que já têm o seu CPF, informar costuma valer a pena; para sites de consulta, pense duas vezes.

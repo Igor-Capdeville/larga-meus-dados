@@ -7,7 +7,7 @@ import smtplib
 import sys
 from pathlib import Path
 
-from . import VERSION, addresses, errors, formcheck, inbound, laws, outbound, pages, person, persona, prompts, records, registry, replies, roster, storage, tracker
+from . import VERSION, addresses, config, errors, formcheck, inbound, laws, outbound, pages, person, persona, prompts, records, registry, replies, report, roster, storage, tracker
 
 
 def pick_place(default):
@@ -393,8 +393,28 @@ def do_checkform(state, ref, url=''):
             print('  ' + {'yes': 'obrigatório', 'sometimes': 'às vezes   ', 'no': 'opcional   '}[field['required']] + '  ' + field['label'] + ('  (' + formcheck.ASK_WORDS.get(field['asks'], field['asks']) + ')' if field['asks'] else ''))
 
 
-def do_auto(state, limit, send, read):
+def do_config(state=None):
+    file, made = config.create()
+    print(('Criei o arquivo de configuração: ' if made else 'O arquivo de configuração já existe: ') + str(file)
+          + '\nAbra num editor de texto. Cada opção está explicada nele; tire o # da frente para usar.'
+          + '\nA senha de app nunca vai nele: use a variável de ambiente LMD_SMTP_PASS. Veja AUTOMACAO.md.')
+
+
+def do_auto(state, limit=None, send=False, read=False):
+    # A linha de comando vale mais que o config.ini, e o config.ini mais que o padrão.
+    limit = limit or config.number('rotina', 'cartas_novas_por_rodada', 20)
+    send = send or config.flag('rotina', 'enviar_automaticamente')
+    read = read or config.flag('rotina', 'ler_respostas')
     done = tracker.routine(state, limit, send, read)
+    if config.flag('resumo', 'enviar_por_email'):
+        try:
+            done['notes'].append(report.send_summary(state, done))
+        except errors.Oops as problem:  # o resto da rotina já aconteceu e está salvo; o resumo só avisa
+            done['notes'].append('Resumo não enviado: ' + str(problem))
+        except (OSError, smtplib.SMTPException) as problem:
+            done['notes'].append('Resumo não enviado: ' + outbound.explain(problem))
+    if config.flag('calendario', 'gerar_arquivo_ics'):
+        done['notes'].append('Prazos para o seu calendário: ' + report.write_calendar(state))
     for label, value, page in [('Empresas novas na lista:     ', done['new_brokers'], None), ('Cartas escritas:             ', done['letters_written'], None), ('Lembretes escritos:          ', done['reminders_written'], None),
                                ('Enviados:                    ', sum('(bounced' not in s for s in done['sent']), None), ('Esperando você enviar:       ', done['waiting_to_send'], 'send_page'), ('Formulários esperando você:  ', done['forms_waiting'], 'forms_page')]:
         print(label + str(value) + ('   ' + done[page] if page and value else ''))

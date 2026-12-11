@@ -27,17 +27,18 @@ COMMANDS = [
     ('reply', 'ler a resposta de uma empresa e receber a sua resposta pronta', [('ref', dict(nargs='?', help='a referência req-...; pode omitir se a resposta já a contém')), ('file', dict(nargs='?', help='arquivo com o texto da resposta; senão, cole'))]),
     ('chase', 'lembretes e onde reclamar', []), ('share', 'mostrar o que você ensinou, sem nada sobre você, para publicar como issue', []),
     ('teach', 'ela leu errado uma resposta: diga o que algumas palavras queriam dizer, e ela lê a próxima sozinha', [('kind', {}), ('phrase', {})]),
-    ('auto', 'a rotina inteira em um comando; agende', [('--limit', dict(type=int, default=20, help='quantas cartas novas por vez (padrão 20)')), ('--send', dict(action='store_true', help='também enviar, com a senha de app em LMD_SMTP_PASS')), ('--inbox', dict(action='store_true', help='também ler as respostas na sua caixa, com a mesma senha de app'))]),
+    ('auto', 'a rotina inteira em um comando; agende (veja config.ini)', [('--limit', dict(type=int, default=None, help='quantas cartas novas por vez (padrão: config.ini, ou 20)')), ('--send', dict(action='store_true', help='também enviar, com a senha de app em LMD_SMTP_PASS')), ('--inbox', dict(action='store_true', help='também ler as respostas na sua caixa, com a mesma senha de app'))]),
     ('inbox', 'ler as respostas das empresas direto da sua caixa de e-mail; só lê', []),
     ('persona', 'ser outra pessoa para os rastreadores: um navegador aqui visita os sites favoritos de uma pessoa inventada', [('action', dict(nargs='?', default='list', choices=['list', 'show', 'run', 'add', 'remove', 'template', 'status'])), ('name', dict(nargs='?', default='', help='uma persona, ou para "add" o arquivo a importar')), ('--minutes', dict(type=int, default=5, help='quanto dura uma sessão (padrão 5)')), ('--show', dict(action='store_true', help='deixar a janela do navegador na tela'))]),
     ('update', 'qual é esta versão e como obter uma mais nova; não muda nada sozinha', []),
+    ('config', 'cria o arquivo de configuração config.ini, comentado, se ainda não existir', []),
     ('status', 'como está tudo', []), ('more', 'passos oficiais e gratuitos além dos data brokers', []), ('mcp', 'rodar como servidor MCP para a sua IA', []),
 ]
 
 # Os apelidos em português de cada comando. As mensagens da ferramenta usam estes nomes.
 ALIASES = {'setup': 'configurar', 'brokers': 'empresas', 'add': 'adicionar', 'letters': 'cartas', 'apps': 'plataformas', 'find': 'buscar', 'list': 'lista',
            'skip': 'pular', 'business': 'profissionais', 'noid': 'semdoc', 'checkform': 'verform', 'send': 'enviar', 'forms': 'formularios', 'sent': 'enviados',
-           'reply': 'resposta', 'chase': 'cobrar', 'share': 'compartilhar', 'teach': 'ensinar', 'inbox': 'caixa', 'update': 'atualizar', 'status': 'situacao', 'more': 'mais'}
+           'reply': 'resposta', 'chase': 'cobrar', 'share': 'compartilhar', 'teach': 'ensinar', 'inbox': 'caixa', 'update': 'atualizar', 'status': 'situacao', 'more': 'mais', 'config': 'configurar-automacao'}
 COMMAND_FOR = {alias: name for name, alias in ALIASES.items()}
 
 def main(argv=None):
@@ -70,6 +71,8 @@ def run_cli(argv=None):
         return commands.attempt(lambda: commands.do_persona(args.action, args.name, args.minutes, args.show))
     if args.command == 'update':  # touches no state
         return commands.attempt(commands.do_update)
+    if args.command == 'config':  # só cria o arquivo; o estado não é lido
+        return commands.attempt(commands.do_config)
     try:
         with storage.one_at_a_time():
             return run_command(args)

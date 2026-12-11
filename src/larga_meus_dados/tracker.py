@@ -3,7 +3,7 @@
 import os
 import smtplib
 
-from . import addresses, clock, errors, formcheck, inbound, laws, outbound, pages, person, records, replies, roster, storage, templates
+from . import addresses, clock, config, errors, formcheck, inbound, laws, outbound, pages, person, records, replies, roster, storage, templates
 
 
 def prepare(state, limit=20, match='', forms=False, everything=False):
@@ -14,12 +14,14 @@ def prepare(state, limit=20, match='', forms=False, everything=False):
     asked = {r['broker'] for r in state['requests'].values() if forms or r['state'] not in ('done', 'no_record') or r['sent_at'] > clock.now() - AGAIN_DAYS * clock.DAY}
     asked |= {state['brokers'][key].get('same_as') for key in asked if key in state['brokers']} - {None}  # a letter to one copy of a company asks the company
     skipped, want, made = set(state.get('skip', [])), str(match or '').strip().lower(), []
+    home_only = config.only_home_country()  # [empresas] alcance = brasil: só quem trata dados de quem mora onde você mora
+    never = [word.lower() for word in config.words('empresas', 'pular')]  # vale já na primeira rodada, antes de a lista existir
     # Quem mora no Brasil escreve primeiro às empresas brasileiras: são elas que têm os seus dados.
     first = lambda broker: 0 if profile['place'] in (broker.get('only') or ()) else 1
     for key, broker in sorted(state['brokers'].items(), key=lambda item: (first(item[1]), item[1]['name'].lower())):
         if len(made) >= limit:
             break
-        if key in asked or key in skipped or broker.get('same_as') or want not in broker['name'].lower() or key.startswith('app-') and not want or profile['place'] not in broker.get('only', laws.PLACES) or not business_ok(state, broker, want) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
+        if key in asked or key in skipped or broker.get('same_as') or want not in broker['name'].lower() or key.startswith('app-') and not want or profile['place'] not in broker.get('only', laws.PLACES) or home_only and profile['place'] not in (broker.get('only') or ()) or any(word in broker['name'].lower() for word in never) or not business_ok(state, broker, want) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
             continue
         ref = records.new_ref()
         mine = person.for_broker(profile, broker)
@@ -220,7 +222,7 @@ def routine(state, limit=20, send=False, read=False):
     write reminders for brokers that are late, rebuild your pages, and send if you asked for that. Safe to run
     as often as you like and built to be put on a schedule; it never writes to the same broker twice."""
     person.need_profile(state)
-    done = {'new_brokers': 0, 'letters_written': 0, 'forms_waiting': 0, 'reminders_written': 0, 'complaints_ready': 0, 'sent': [], 'notes': []}
+    done = {'new_brokers': 0, 'letters_written': 0, 'forms_waiting': 0, 'reminders_written': 0, 'complaints_ready': 0, 'sent': [], 'notes': [], 'replies': [], 'complaints': []}
     try:
         done['new_brokers'] = roster.load_brokers(state)['new']
     except Exception as problem:  # the list you already have is still good
@@ -230,7 +232,8 @@ def routine(state, limit=20, send=False, read=False):
     if read:
         try:
             missing = []
-            done['notes'].append(str(len(inbound.inbox(state, missing=missing))) + ' respostas novas lidas da sua caixa.')
+            done['replies'] = [{'broker': item['broker'], 'meaning': item['meaning']} for item in inbound.inbox(state, missing=missing)]
+            done['notes'].append(str(len(done['replies'])) + ' respostas novas lidas da sua caixa.')
             if missing:
                 done['notes'].append(inbound.MISSING_FOLDERS + ', '.join(missing))
         except Exception as problem:  # whatever went wrong there, the rest of the run still happens
@@ -238,6 +241,7 @@ def routine(state, limit=20, send=False, read=False):
     chased = chase(state)
     done['forms_waiting'] = sum(1 for r in state['requests'].values() if records.form_waiting(r))
     done['reminders_written'], done['complaints_ready'] = len(chased['reminders']), len(chased['complaints'])
+    done['complaints'] = [item['broker'] + ': ' + item['why'] for item in chased['complaints']]
     done['waiting_to_send'], done['send_page'], done['forms_page'] = len(records.unsent(state)), pages.write_send_page(state), pages.write_forms_page(state)
     if send:
         if not os.environ.get('LMD_SMTP_PASS'):
