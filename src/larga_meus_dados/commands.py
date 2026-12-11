@@ -400,6 +400,23 @@ def do_config(state=None):
           + '\nA senha de app nunca vai nele: use a variável de ambiente LMD_SMTP_PASS. Veja AUTOMACAO.md.')
 
 
+def do_connect_claude(undo=False):
+    from . import claude_app
+    if undo:
+        gone = claude_app.disconnect()
+        print('Removido de: ' + ', '.join(str(file) for file in gone) if gone else 'O larga-meus-dados não estava registrado no app Claude.')
+        return
+    if claude_app.store_alias():
+        raise errors.Oops('Este Python é o atalho da Microsoft Store (' + sys.executable + '), e o app Claude não consegue usá-lo. '
+                          'Rode de novo com o lançador: py larga_meus_dados.py conectar-claude')
+    for file, what in claude_app.connect():
+        print({'novo': 'Registrado em ', 'atualizado': 'Atualizado em ', 'já estava': 'Já estava registrado em '}[what] + str(file))
+    entry = claude_app.launcher()
+    print('O app vai iniciar: ' + ' '.join([entry['command']] + entry['args']))
+    print('Uma cópia do arquivo anterior, se havia um, ficou ao lado dele com o final ' + claude_app.BACKUP_SUFFIX + '.')
+    print('\n' + claude_app.RESTART)
+
+
 def do_auto(state, limit=None, send=False, read=False):
     # A linha de comando vale mais que o config.ini, e o config.ini mais que o padrão.
     limit = limit or config.number('rotina', 'cartas_novas_por_rodada', 20)

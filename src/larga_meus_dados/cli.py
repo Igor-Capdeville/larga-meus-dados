@@ -31,6 +31,7 @@ COMMANDS = [
     ('inbox', 'ler as respostas das empresas direto da sua caixa de e-mail; só lê', []),
     ('persona', 'ser outra pessoa para os rastreadores: um navegador aqui visita os sites favoritos de uma pessoa inventada', [('action', dict(nargs='?', default='list', choices=['list', 'show', 'run', 'add', 'remove', 'template', 'status'])), ('name', dict(nargs='?', default='', help='uma persona, ou para "add" o arquivo a importar')), ('--minutes', dict(type=int, default=5, help='quanto dura uma sessão (padrão 5)')), ('--show', dict(action='store_true', help='deixar a janela do navegador na tela'))]),
     ('update', 'qual é esta versão e como obter uma mais nova; não muda nada sozinha', []),
+    ('connect-claude', 'ligar a ferramenta ao app Claude para desktop: acha o arquivo de configuração certo e registra o servidor MCP', [('--undo', dict(action='store_true', help='tirar o registro'))]),
     ('config', 'cria o arquivo de configuração config.ini, comentado, se ainda não existir', []),
     ('status', 'como está tudo', []), ('more', 'passos oficiais e gratuitos além dos data brokers', []), ('mcp', 'rodar como servidor MCP para a sua IA', []),
 ]
@@ -38,7 +39,7 @@ COMMANDS = [
 # Os apelidos em português de cada comando. As mensagens da ferramenta usam estes nomes.
 ALIASES = {'setup': 'configurar', 'brokers': 'empresas', 'add': 'adicionar', 'letters': 'cartas', 'apps': 'plataformas', 'find': 'buscar', 'list': 'lista',
            'skip': 'pular', 'business': 'profissionais', 'noid': 'semdoc', 'checkform': 'verform', 'send': 'enviar', 'forms': 'formularios', 'sent': 'enviados',
-           'reply': 'resposta', 'chase': 'cobrar', 'share': 'compartilhar', 'teach': 'ensinar', 'inbox': 'caixa', 'update': 'atualizar', 'status': 'situacao', 'more': 'mais', 'config': 'configurar-automacao'}
+           'reply': 'resposta', 'chase': 'cobrar', 'share': 'compartilhar', 'teach': 'ensinar', 'inbox': 'caixa', 'update': 'atualizar', 'status': 'situacao', 'more': 'mais', 'config': 'configurar-automacao', 'connect-claude': 'conectar-claude'}
 COMMAND_FOR = {alias: name for name, alias in ALIASES.items()}
 
 def main(argv=None):
@@ -71,6 +72,8 @@ def run_cli(argv=None):
         return commands.attempt(lambda: commands.do_persona(args.action, args.name, args.minutes, args.show))
     if args.command == 'update':  # touches no state
         return commands.attempt(commands.do_update)
+    if args.command == 'connect-claude':  # mexe só no arquivo do app Claude
+        return commands.attempt(lambda: commands.do_connect_claude(args.undo))
     if args.command == 'config':  # só cria o arquivo; o estado não é lido
         return commands.attempt(commands.do_config)
     try:
