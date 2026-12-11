@@ -4,7 +4,7 @@ import email
 import email.policy
 from pathlib import Path
 
-from fuck_data_brokers import laws, person, replies, roster, templates, tracker
+from larga_meus_dados import laws, person, replies, roster, templates, tracker
 
 from .support import FdbCase
 
@@ -55,10 +55,10 @@ class LetterTests(FdbCase):
         tracker.mark_sent(self.state, [request['ref']])
         again = replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
         self.assertIsNone(again['answer'])
-        self.assertIn('no complaint route configured', again['meaning'])
+        self.assertIn('não tem um canal de reclamação configurado', again['meaning'])
 
     def test_brazil_gets_its_own_law_and_no_deadline_is_claimed_that_the_law_does_not_set(self):
-        self.assertEqual(laws.PLACES['brazil'], ('Brazil', 'lgpd'))
+        self.assertEqual(laws.PLACES['brazil'], ('Brasil', 'lgpd'))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         request = self.sent_request('brazil')
         for words in ('item IV', 'item VI', 'item IX', 'item VII', 'paragraph 2 of Article 18'):
@@ -95,7 +95,7 @@ class LetterTests(FdbCase):
         self.assertNotIn('CAI_FO_Plainte_Citoyen.pdf', laws.REGULATOR['quebec'][1])
 
     def test_australia_quotes_the_rights_it_has_and_claims_no_right_to_erasure_it_lacks(self):
-        self.assertEqual(laws.PLACES['australia'], ('Australia', 'au_privacy'))
+        self.assertEqual(laws.PLACES['australia'], ('Austrália', 'au_privacy'))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         request = self.sent_request('australia')
         for words in ('Privacy Act 1988 (Cth)', 'APP 7.7', 'free of charge', 'source of my personal information', 'section 6D(4)', 'APP 11.2', 'section 5B'):
@@ -113,9 +113,9 @@ class LetterTests(FdbCase):
         self.assertTrue(all('National Do Not Call Registry' not in step and 'FTC' not in step for step in steps), 'no US advice for Australians')
 
     def test_switzerland_and_mexico_quote_their_own_law_and_the_eea_shares_the_gdpr(self):
-        self.assertEqual((laws.PLACES['switzerland'], laws.PLACES['mexico']), (('Switzerland', 'fadp'), ('Mexico', 'lfpdppp')))
+        self.assertEqual((laws.PLACES['switzerland'], laws.PLACES['mexico']), (('Suíça', 'fadp'), ('México', 'lfpdppp')))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
-        self.assertTrue(all(country in laws.PLACES['eu'][0] for country in ('Norway', 'Iceland', 'Liechtenstein')), 'the GDPR applies in the whole EEA')
+        self.assertTrue(all(country in laws.PLACES['eu'][0] for country in ('Noruega', 'Islândia', 'Liechtenstein')), 'the GDPR applies in the whole EEA')
         swiss = self.sent_request('switzerland')
         for words in ('Federal Act on Data Protection', 'Article 30 paragraph 2 letter b', 'Article 32 paragraph 2', 'Article 25 paragraph 6', 'within 30 days', 'Article 3'):
             self.assertIn(words, swiss['body'])
@@ -135,7 +135,7 @@ class LetterTests(FdbCase):
         self.assertEqual((laws.DEADLINE_DAYS['fadp'], laws.DEADLINE_DAYS['lfpdppp']), (30, 30))
 
     def test_south_africa_and_japan_quote_the_rights_they_have_and_no_deadline_their_law_does_not_set(self):
-        self.assertEqual((laws.PLACES['south_africa'], laws.PLACES['japan']), (('South Africa', 'popia'), ('Japan', 'appi')))
+        self.assertEqual((laws.PLACES['south_africa'], laws.PLACES['japan']), (('África do Sul', 'popia'), ('Japão', 'appi')))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         south_africa = self.sent_request('south_africa')
         for words in ('Protection of Personal Information Act, 2013', 'section 11(3)(b)', 'section 11(4)', 'section 11(2)(b)', 'section 24(1)', 'as soon as reasonably practicable'):
@@ -185,7 +185,7 @@ class LetterTests(FdbCase):
             self.assertNotIn('General Data Protection Regulation', body)
 
     def test_india_quotes_the_dpdp_act_and_says_plainly_when_the_right_starts(self):
-        self.assertEqual(laws.PLACES['india'], ('India', 'dpdp'))
+        self.assertEqual(laws.PLACES['india'], ('Índia', 'dpdp'))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         request = self.sent_request('india')
         for words in ('Digital Personal Data Protection Act, 2023', 'Act No. 22 of 2023', 'section 12(3)', 'section 6(4)', 'section 8(7)', 'section 13',
@@ -204,7 +204,7 @@ class LetterTests(FdbCase):
         self.assertIn('13 May 2027', laws.REGULATOR['dpdp'][1], 'the complaint and inquiry powers are not open before that date')
 
     def test_new_jersey_quotes_the_data_privacy_act_and_its_forty_five_days(self):
-        self.assertEqual(laws.PLACES['new_jersey'], ('New Jersey', 'njdpa'))
+        self.assertEqual(laws.PLACES['new_jersey'], ('Nova Jersey (EUA)', 'njdpa'))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         request = self.sent_request('new_jersey')
         for words in ('P.L.2023, c.266', 'N.J.S.A. 56:8-166.4 et seq.', 'New Jersey Data Privacy Act', '56:8-166.10(a)(3)', 'delete personal data concerning me',
@@ -224,7 +224,7 @@ class LetterTests(FdbCase):
             self.assertIn(words, laws.REGULATOR['njdpa'][1])
 
     def test_turkiye_asks_in_turkish_under_the_kvkk_and_warns_of_the_sixty_day_limit(self):
-        self.assertEqual(laws.PLACES['turkey'], ('Türkiye', 'kvkk'))
+        self.assertEqual(laws.PLACES['turkey'], ('Turquia', 'kvkk'))
         self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
         request = self.sent_request('turkey')
         turkish, english = request['body'].split('In English: ')
@@ -242,7 +242,7 @@ class LetterTests(FdbCase):
         advice = laws.REGULATOR['kvkk'][1]
         for words in ('sikayet.kvkk.gov.tr', 'e-Devlet', 'Without e-Devlet, write by post', 'within sixty days of the day your request reached it', 'Article 14(2)', 'Law No. 3071'):
             self.assertIn(words, advice)
-        self.assertTrue(any('Article 5' in tip and 'KEP' in tip for tip in person.more(self.state)), 'an ordinary email may not count as an application')
+        self.assertTrue(any('art. 5' in tip and 'KEP' in tip for tip in person.more(self.state)), 'an ordinary email may not count as an application')
 
     def test_complaint_advice_follows_the_regulators_own_rules(self):
         self.assertIn('Data protection complaint', laws.REGULATOR['uk_gdpr'][1], 'since the Data (Use and Access) Act the ICO asks for the complaint made to the company')

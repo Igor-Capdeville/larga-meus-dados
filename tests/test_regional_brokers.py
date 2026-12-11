@@ -3,7 +3,7 @@ import io
 import unittest
 from unittest.mock import patch
 
-from fuck_data_brokers import commands, laws, prompts, roster
+from larga_meus_dados import commands, laws, prompts, roster
 
 
 class RegionTests(unittest.TestCase):
@@ -14,9 +14,9 @@ class RegionTests(unittest.TestCase):
             "app-demo": {"name": "Example platform", "only": ["eu"]},
             "dup": {"name": "Duplicate", "only": ["eu"], "same_as": "more-eu"},
         }}
-        for choice, expected in (("3", "Example Europe"), ("7", "Example unspecified")):
+        for choice, expected in (("4", "Example Europe"), ("8", "Example unspecified")):
             output = io.StringIO()
-            with patch.object(prompts, "ask", side_effect=["9", choice]), patch.object(roster, "load_brokers"), contextlib.redirect_stdout(output):
+            with patch.object(prompts, "ask", side_effect=["10", choice]), patch.object(roster, "load_brokers"), contextlib.redirect_stdout(output):
                 commands.browse_brokers(state)
             self.assertIn("1. " + expected, output.getvalue())
             self.assertNotIn("2. Example", output.getvalue())

@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import addresses, errors, formcheck, pages, person, replies
+from larga_meus_dados import addresses, errors, formcheck, pages, person, replies
 
 from .support import FdbCase
 
@@ -88,15 +88,15 @@ class FormCheckTests(FdbCase):
         self.assertEqual(found['needs'], ['identity document', 'phone number'])
         self.assertEqual(found['optional'], ['file upload', 'street address'])
         self.assertTrue(found['email_check'] and found['phone_check'])
-        self.assertIn('It insists on: identity document, phone number.', found['meaning'])
-        self.assertIn('run "noid"', found['meaning'])
+        self.assertIn('Ele exige: documento de identidade, telefone.', found['meaning'])
+        self.assertIn('rode "semdoc"', found['meaning'])
         self.assertEqual(next(f['required'] for f in found['fields'] if f['label'].startswith('Is there a minor')), 'sometimes')
 
     def test_a_google_form_counts_later_sections_as_sometimes(self):
         found = formcheck.check_form('https://docs.google.com/forms/d/e/x/viewform', self.form_broker(), read=lambda url, broker: GOOGLE_FORM)
         self.assertEqual(found['made_with'], 'Google Forms')
         self.assertEqual((found['needs'], found['may_need'], found['optional']), ([], ['street address'], ['phone number']))
-        self.assertIn('It needs nothing your letter did not already give them.', found['meaning'])
+        self.assertIn('Ele não pede nada além do que sua carta já deu.', found['meaning'])
         for label, asks in [('State', 'region'), ('In which state do you reside?', 'region'), ('Please state what information you would like deleted', ''), ('Please state the Personal Information you would like corrected', '')]:
             self.assertEqual(formcheck.asks_for(label), asks, label)
 
@@ -120,7 +120,7 @@ class FormCheckTests(FdbCase):
     def test_a_page_built_by_scripts_is_called_unknown_not_guessed(self):
         found = formcheck.check_form('https://broker1.example.com/privacy', self.form_broker(), read=lambda url, broker: '<div id="root"></div><script src="app.js"></script>')
         self.assertEqual((found['made_with'], found['fields']), ('unknown', []))
-        self.assertIn('Open it and look', found['meaning'])
+        self.assertIn('Abra e olhe', found['meaning'])
         for search in ('<form action="/search"><input name="q" aria-label="Search"></form>', '<form><label for="s">What can we help you find?</label><input id="s" name="s"><select name="where"></select></form>'):
             self.assertEqual(formcheck.check_form('https://broker1.example.com/privacy', self.form_broker(), read=lambda url, broker: search)['made_with'], 'unknown', search)
 
@@ -138,7 +138,7 @@ class FormCheckTests(FdbCase):
             formcheck.read_page('https://broker1.example.com/privacy', broker)
             sent = opened.call_args[0][0]
             self.assertNotIn('Cookie', sent.headers)
-            self.assertIn('fuck_data_brokers', sent.headers['User-agent'])
+            self.assertIn('larga_meus_dados', sent.headers['User-agent'])
 
     def test_every_hop_of_a_redirect_is_checked_before_it_is_asked_for(self):
         hop, asked = formcheck.StayOnTheirSite(self.form_broker()), urllib.request.Request('https://broker1.example.com/privacy')
@@ -177,7 +177,7 @@ class FormCheckTests(FdbCase):
             opened.return_value.__enter__.return_value.read.return_value = GOOGLE_FORM.encode()
             found = formcheck.form_check(self.state, request['ref'], stranger)
         self.assertEqual(opened.call_args[0][0].full_url, stranger, 'a form the person gives themselves is read for them')
-        self.assertIn('anyone can make one', found['meaning'])
+        self.assertIn('qualquer um pode criar um', found['meaning'])
         self.assertNotIn('form_url', request, 'and reading it does not make it theirs')
         broker['rights_url'] = theirs
         replies.read_reply(self.state, request['ref'], 'Please fill in our deletion form: ' + theirs)
@@ -231,7 +231,7 @@ class FormCheckTests(FdbCase):
         self.assertEqual(request['form_check']['needs'], ['identity document', 'phone number'])
         page = Path(pages.write_forms_page(self.state)).read_text(encoding='utf-8')
         self.assertIn('href="https://privacyportal.onetrust.com/webform/t/delete"', page)
-        self.assertIn('What it asks:', page)
+        self.assertIn('O que ele pede:', page)
         with self.assertRaises(errors.Oops):
             formcheck.form_check(self.state, 'req-00000000')
         with mock.patch.object(formcheck, 'read_page', side_effect=urllib.error.URLError('timed out')):

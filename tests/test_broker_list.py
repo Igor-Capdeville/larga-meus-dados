@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import addresses, cli, clock, commands, errors, laws, mcp_server, pages, person, records, registry, roster, storage, templates, tracker
+from larga_meus_dados import addresses, cli, clock, commands, errors, laws, mcp_server, pages, person, records, registry, roster, storage, templates, tracker
 
 from .support import FdbCase, REGISTRY
 
@@ -48,7 +48,7 @@ class BrokerListTests(FdbCase):
         with mock.patch.object(roster, 'load_brokers', side_effect=lambda state: roster.import_registry(state, REGISTRY)) as load, contextlib.redirect_stdout(io.StringIO()) as out:
             commands.do_letters(self.state, 3, '')
         load.assert_called_once_with(self.state)
-        self.assertIn('Wrote 3 letters', out.getvalue())
+        self.assertIn('3 cartas escritas', out.getvalue())
         with mock.patch.object(roster, 'load_brokers') as load, contextlib.redirect_stdout(io.StringIO()):
             commands.do_letters(self.state, 3, '')
         load.assert_not_called()
@@ -88,7 +88,7 @@ class BrokerListTests(FdbCase):
         self.assertNotIn('I am not asking you to close it', everything[0]['body'])
         del self.state['requests'][everything[0]['ref']]
         storage.save(self.state)
-        written = mcp_server.call_tool('fdb_write_letters', {'match': named['name'], 'everything': 'yes'})
+        written = mcp_server.call_tool('lmd_write_letters', {'match': named['name'], 'everything': 'yes'})
         self.assertEqual(written['written'], 1)
         self.assertIn('I am not asking you to close it', Path(written['letters'][0]['draft']).read_text(encoding='utf-8'))
         # "everything" changes nothing for a broker: its letter is the same one as before.
@@ -97,9 +97,9 @@ class BrokerListTests(FdbCase):
         self.assertEqual(templates.first_letter(profile, broker, 'gdpr', 'req-00000000'), templates.first_letter(profile, broker, 'gdpr', 'req-00000000', None))
         # The company's own pages are shown, and the list reports a platform as what it is.
         listed = roster.apps(self.state, named['name'])
-        self.assertEqual([item['name'] for item in listed], [named['name']])
-        self.assertEqual(len(mcp_server.call_tool('fdb_apps', {})['platforms']), len(found))
-        self.assertTrue(all(item['their_privacy_page'].startswith('https://') or item['letter'].startswith('letters') for item in roster.apps(self.state)))
+        self.assertEqual([item['nome'] for item in listed], [named['name']])
+        self.assertEqual(len(mcp_server.call_tool('lmd_apps', {})['platforms']), len(found))
+        self.assertTrue(all(item['pagina_de_privacidade'].startswith('https://') or item['carta'].startswith('cartas') for item in roster.apps(self.state)))
         target = Path(self.folder.name, 'list.json')
         with mock.patch.object(registry, 'SOURCES', [dict(source, least=1, url='') for source in registry.SOURCES]):
             report = registry.write_list(target)
@@ -110,7 +110,7 @@ class BrokerListTests(FdbCase):
         shipped = json.loads(registry.MORE_LIST.read_text(encoding='utf-8'))['brokers']
         self.assertTrue(shipped)
         for entry in shipped:
-            self.assertEqual(sorted(set(entry) - {'name', 'email', 'website', 'rights_url', 'evidence', 'checked', 'only', 'business'}), [], entry['name'])
+            self.assertEqual(sorted(set(entry) - {'name', 'email', 'website', 'rights_url', 'evidence', 'checked', 'only', 'business', 'positivo'}), [], entry['name'])
             self.assertRegex(entry['evidence'], r'^https://', entry['name'] + ' says where it was read')
             self.assertTrue(set(entry.get('only', [])) <= set(laws.PLACES), entry['name'])
             if 'us_other' in entry.get('only', []):
@@ -140,8 +140,8 @@ class BrokerListTests(FdbCase):
         written = {r['broker'] for r in tracker.prepare(self.state, 9999) + tracker.prepare_forms(self.state, 9999)}
         self.assertIn(finder, written)
         self.assertNotIn(seller, written, 'off until the person turns it on, for the routine too')
-        self.assertEqual(roster.find_brokers(self.state, 'Prospect')['brokers'][0]['status'], 'sells work contacts; written to only after "business on"')
-        self.assertTrue(tracker.status(self.state)['work_contact_sellers'].startswith('not written to'))
+        self.assertEqual(roster.find_brokers(self.state, 'Prospect')['brokers'][0]['status'], 'vende contatos profissionais; só recebe carta depois de "profissionais sim"')
+        self.assertTrue(tracker.status(self.state)['vendedores_de_contatos_profissionais'].startswith('não recebem'))
         # A word that merely appears in its name does not bring it in; its whole name writes to that one company.
         self.assertEqual(tracker.prepare(self.state, 9999, 'lists'), [])
         named = tracker.prepare(self.state, 9999, 'prospect lists example')
@@ -163,11 +163,11 @@ class BrokerListTests(FdbCase):
         self.assertEqual(self.state['requests'][sent['ref']]['state'], 'sent')
         # Over MCP and on the command line it is the same switch; leaving out "on" only looks.
         storage.save(self.state)
-        self.assertTrue(mcp_server.call_tool('fdb_business', {'on': 'yes'})['written_to'])
-        self.assertTrue(mcp_server.call_tool('fdb_business', {})['written_to'])
+        self.assertTrue(mcp_server.call_tool('lmd_business', {'on': 'yes'})['written_to'])
+        self.assertTrue(mcp_server.call_tool('lmd_business', {})['written_to'])
         with contextlib.redirect_stdout(io.StringIO()) as out:
             cli.main(['business', 'off'])
-        self.assertIn('1 companies on your list sell work contacts. They are not written to.', out.getvalue())
+        self.assertIn('1 empresas da sua lista vendem contatos profissionais. Elas não recebem cartas.', out.getvalue())
         self.assertFalse(storage.load()['business'])
 
     def test_a_list_update_that_marks_a_company_as_a_work_contact_seller_takes_back_its_unsent_letter(self):  # issue 94
@@ -209,7 +209,7 @@ class BrokerListTests(FdbCase):
             self.skipTest('no bundled list yet')
         with mock.patch.object(urllib.request, 'urlopen', side_effect=OSError('offline')):
             counts = roster.load_brokers(self.state)
-        self.assertEqual(counts['from'], 'the list shipped with this tool')
+        self.assertEqual(counts['from'], 'a lista que acompanha a ferramenta')
         self.assertGreater(len(self.state['brokers']), 100)
 
     def test_a_company_merged_or_left_out_later_leaves_a_copy_of_the_list_made_before(self):
@@ -389,9 +389,9 @@ class BrokerListTests(FdbCase):
         self.assertEqual([(i['ref'], i['to']) for i in records.unsent(storage.load())], [(letter['ref'], 'privacy@one.example.com')])
         registry.MORE_LIST.write_text(json.dumps({'dead': {'gone@one.example.com': 'no mail records'}, 'same': {}}), encoding='utf-8')  # another update
         with mock.patch.object(registry, 'gather', side_effect=lambda *a, **k: later()) as gather:
-            mcp_server.call_tool('fdb_status', {})
+            mcp_server.call_tool('lmd_status', {})
             self.assertEqual(gather.call_count, 1, 'an AI over MCP gets the same')
-            mcp_server.call_tool('fdb_import_brokers', {})
+            mcp_server.call_tool('lmd_import_brokers', {})
             self.assertEqual(gather.call_count, 2, 'loading the list on purpose loads it once, not once more first')
 
     def test_a_letter_waiting_for_a_company_now_reached_only_by_its_page_becomes_its_form_sheet(self):
@@ -506,7 +506,7 @@ class BrokerListTests(FdbCase):
         self.assertEqual(down['brokers'], good['brokers'], 'nothing was lost')
         one = '\n'.join(REGISTRY.split('\n')[:2]) + '\n1,Only One,,https://one.example.com,p@one.example.com,US,https://one.example.com/p\n'  # the header spans two lines
         shrunk, problems = self.gathered({'ca': one}, good, least=3)
-        self.assertIn('only 1 brokers', problems[0])
+        self.assertIn('só 1 empresas', problems[0])
         self.assertEqual(shrunk['brokers'], good['brokers'], 'a registry that suddenly lists one broker is not believed')
         # A hand-supplied file that is nearly empty is not believed either.
         thin, problems = self.gathered({'ca': REGISTRY, 'or': OREGON.split('\n')[0] + '\n'}, good, least=2)
@@ -535,7 +535,7 @@ class BrokerListTests(FdbCase):
         self.assertNotIn(b'\r\n', target.read_bytes())
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['update-list', str(target), '--from', 'zz=nope.csv']), 1)
-        self.assertIn('one of: ca, or, tx', shown.getvalue())
+        self.assertIn('uma destas: ca, or, tx', shown.getvalue())
 
     def test_a_reported_broker_needs_a_name_a_way_to_reach_it_and_evidence(self):
         more = Path(self.folder.name, 'more.json')
@@ -581,7 +581,7 @@ class BrokerListTests(FdbCase):
         self.person()
         found = roster.find_brokers(self.state, 'broker 1')
         self.assertEqual(found['matching'], 11, 'Example Broker 1 and 10 to 19')
-        self.assertEqual({b['status'] for b in found['brokers']}, {'not asked yet'})
+        self.assertEqual({b['status'] for b in found['brokers']}, {'ainda sem pedido'})
         self.assertEqual(roster.find_brokers(self.state)['matching'], 30)
         only = tracker.prepare(self.state, 100, 'BROKER 2')
         self.assertEqual(len(only), 11, 'only names containing the text, whatever the case')
@@ -593,7 +593,7 @@ class BrokerListTests(FdbCase):
         rest = tracker.prepare(self.state, 100)
         self.assertEqual(len(rest), 19)
         self.assertFalse(any('Example Broker 2' in self.state['brokers'][r['broker']]['name'] for r in rest))
-        self.assertEqual(roster.find_brokers(self.state, 'broker 20')['brokers'][0]['status'], 'skipped by you')
+        self.assertEqual(roster.find_brokers(self.state, 'broker 20')['brokers'][0]['status'], 'pulada por você')
         # A letter already sent is never thrown away by skipping.
         tracker.mark_sent(self.state, [rest[0]['ref']])
         roster.skip_brokers(self.state, self.state['brokers'][rest[0]['broker']]['name'])

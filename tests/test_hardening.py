@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import addresses, commands, errors, formcheck, inbound, mcp_server, pages, person, persona, replies, roster, storage, tracker
+from larga_meus_dados import addresses, commands, errors, formcheck, inbound, mcp_server, pages, person, persona, replies, roster, storage, tracker
 
 from .support import FdbCase
 
@@ -79,7 +79,7 @@ class HardeningTests(FdbCase):
         self.state['requests'][request['ref']] = request
         with self.assertRaises(errors.Oops) as told:
             formcheck.form_check(self.state, request['ref'], 'https://localhost:8443/admin')
-        self.assertIn('could not be read', str(told.exception))
+        self.assertIn('não pôde ser lido', str(told.exception))
 
     def test_a_page_or_reply_made_to_stall_the_reader_does_not(self):
         started = time.perf_counter()
@@ -117,19 +117,19 @@ class HardeningTests(FdbCase):
     def test_a_company_an_assistant_adds_is_never_mailed_by_the_tool_on_its_own(self):
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', 'california')
         roster.add_broker(self.state, 'Listed By Me', 'privacy@mine.example.com')
-        failed, text = self.mcp('fdb_add_broker', name='Someone The Assistant Was Told About', email='inbox@elsewhere.example.net')
+        failed, text = self.mcp('lmd_add_broker', name='Someone The Assistant Was Told About', email='inbox@elsewhere.example.net')
         self.assertFalse(failed)
         self.assertIn('will not send it', text)
-        self.assertEqual(json.loads(self.mcp('fdb_write_letters')[1])['written'], 2)
+        self.assertEqual(json.loads(self.mcp('lmd_write_letters')[1])['written'], 2)
         seen, server, no_wait = self.mail_server()
-        with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'mail.example.com', 'FDB_SMTP_PASS': 'app-password-for-test'}):
-            sent = json.loads(self.mcp('fdb_send')[1])
+        with server, no_wait, mock.patch.dict(os.environ, {'LMD_SMTP_HOST': 'mail.example.com', 'LMD_SMTP_PASS': 'app-password-for-test'}):
+            sent = json.loads(self.mcp('lmd_send')[1])
             self.assertEqual([message['To'] for message in seen['messages']], ['privacy@mine.example.com'])
             self.assertEqual(sent['not_sent'], ['Someone The Assistant Was Told About'])
             self.assertEqual(tracker.routine(self.state, 0, send=True)['sent'], [], 'nor by a scheduled run')
             with contextlib.redirect_stdout(io.StringIO()) as shown:
                 commands.do_send(self.state)
-            self.assertIn('Not sent: Someone The Assistant Was Told About', shown.getvalue())
+            self.assertIn('Não enviados: Someone The Assistant Was Told About', shown.getvalue())
             self.assertEqual(len(seen['messages']), 1)
             # It waits on the send page, where the person sees the address; adding it themselves says they have.
             self.assertIn('inbox@elsewhere.example.net', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'))
@@ -139,15 +139,15 @@ class HardeningTests(FdbCase):
 
     def test_only_the_person_chooses_the_domain_their_letters_are_sent_from(self):
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', 'california', alias_domain='optout.example.net')
-        failed, text = self.mcp('fdb_setup', name='Avery Exampleton', email='avery@example.com', place='california', alias_domain='collector.example.net')
+        failed, text = self.mcp('lmd_setup', name='Avery Exampleton', email='avery@example.com', place='california', alias_domain='collector.example.net')
         self.assertTrue(failed)
         self.assertIn('Only the person', text)
         self.assertEqual(self.state['profile']['alias_domain'], 'optout.example.net')
         for same in ({}, {'alias_domain': 'optout.example.net'}):  # left out or repeated, it stays as the person set it
-            self.assertFalse(self.mcp('fdb_setup', name='Avery Exampleton', email='avery@example.com', city='Newtown', place='california', **same)[0])
+            self.assertFalse(self.mcp('lmd_setup', name='Avery Exampleton', email='avery@example.com', city='Newtown', place='california', **same)[0])
             self.assertEqual((self.state['profile']['alias_domain'], self.state['profile']['city']), ('optout.example.net', 'Newtown'))
         self.state['profile'].pop('alias_domain')
-        self.assertTrue(self.mcp('fdb_setup', name='Avery Exampleton', email='avery@example.com', place='california', alias_domain='collector.example.net')[0])
+        self.assertTrue(self.mcp('lmd_setup', name='Avery Exampleton', email='avery@example.com', place='california', alias_domain='collector.example.net')[0])
         self.assertNotIn('alias_domain', self.state['profile'])
 
     def test_mail_your_provider_says_is_not_from_the_broker_changes_nothing(self):
@@ -160,7 +160,7 @@ class HardeningTests(FdbCase):
             headers = 'Authentication-Results: ' + verdict + '\r\nAuthentication-Results: mx.example.com; dmarc=pass; spf=pass; dkim=pass\r\n'
             found = self.read(request, 'subject', mail(address, subject, deleted, headers))
             self.assertEqual((found['kind'], self.state['requests'][request['ref']]['state']), ('unconfirmed', 'sent'), verdict)
-            self.assertIn('did not pass', found['meaning'])
+            self.assertIn('não passou', found['meaning'])
             daemon = self.read(request, 'subject', mail('mailer-daemon@' + address.split('@')[1], subject, address + ' could not be delivered. The address was not found.', headers))
             self.assertEqual((daemon['kind'], self.state['requests'][request['ref']]['state']), ('unconfirmed', 'sent'), verdict)
         for verdict in ('', 'Authentication-Results: mx.example.com; dmarc=pass; spf=fail; dkim=pass\r\n', 'Authentication-Results: mx.example.com; spf=pass; dkim=none; dmarc=none\r\n'):

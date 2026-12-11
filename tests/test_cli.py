@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import cli, mcp_server, outbound, person, replies, roster, storage, tracker
+from larga_meus_dados import cli, mcp_server, outbound, person, replies, roster, storage, tracker
 
 from .support import FdbCase
 
@@ -30,9 +30,9 @@ class CliTests(FdbCase):
         self.assertEqual(run([], ['9', 'x'])[0], None, 'the menu ends quietly when input ends')
         code, shown = run(['setup'], ['Avery Exampleton'])
         self.assertEqual(code, 130)
-        self.assertIn('Stopped. Nothing was lost.', shown)
+        self.assertIn('Parado. Nada foi perdido.', shown)
         self.assertEqual(run(['letters'])[0], 1, 'a command before setup explains itself')
-        self.assertIn('app password, not your normal one', outbound.explain(smtplib.SMTPAuthenticationError(535, b'no')))
+        self.assertIn('senha de app, não a senha normal', outbound.explain(smtplib.SMTPAuthenticationError(535, b'no')))
 
     def test_a_console_that_cannot_print_a_broker_name_does_not_crash(self):
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'other')
@@ -51,14 +51,14 @@ class CliTests(FdbCase):
             self.assertEqual(cli.main(['letters', '--limit', '50', '--match', 'broker']), 0)
             self.assertEqual(cli.main(['skip', 'broker 7', '--undo']), 0)
         text = shown.getvalue()
-        self.assertIn('Example Broker 7  <privacy@broker7.example.com>  not asked yet', text)
-        self.assertIn('Skipping 1 brokers: Example Broker 7', text)
-        self.assertIn('Wrote 29 letters', text)
-        self.assertIn('any second email, locality, region and country or territory you supplied', text)
-        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'fdb_find_brokers', 'arguments': {'text': 'broker 7'}}})['result']
+        self.assertIn('Example Broker 7  <privacy@broker7.example.com>  ainda sem pedido', text)
+        self.assertIn('Pulando 1 empresas: Example Broker 7', text)
+        self.assertIn('29 cartas escritas', text)
+        self.assertIn('também o segundo e-mail, a cidade, o estado e o país, se você informou', text)
+        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'lmd_find_brokers', 'arguments': {'text': 'broker 7'}}})['result']
         self.assertFalse(result['isError'])
-        self.assertEqual(json.loads(result['content'][0]['text'])['brokers'][0]['status'], 'not asked yet')
-        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {'name': 'fdb_form_demands_id', 'arguments': {'ref': 'req-nope'}}})['result']
+        self.assertEqual(json.loads(result['content'][0]['text'])['brokers'][0]['status'], 'ainda sem pedido')
+        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {'name': 'lmd_form_demands_id', 'arguments': {'ref': 'req-nope'}}})['result']
         self.assertTrue(result['isError'])
 
     def test_cli_forms_supports_match(self):
@@ -68,10 +68,10 @@ class CliTests(FdbCase):
         storage.save(self.state)
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['forms', '--match', 'nobody']), 0)
-        self.assertIn('matching "nobody"', shown.getvalue())
+        self.assertIn('com "nobody" no nome', shown.getvalue())
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['forms', '--match', 'beta']), 0)
-        self.assertIn('1 brokers insist on their own form', shown.getvalue())
+        self.assertIn('1 empresas insistem no próprio formulário', shown.getvalue())
         loaded = storage.load()
         self.assertEqual([loaded['brokers'][r['broker']]['name'] for r in loaded['requests'].values()], ['Beta Lookup LLC'])
         page = Path(storage.home(), 'outbox', 'forms.html').read_text(encoding='utf-8')
@@ -93,21 +93,21 @@ class CliTests(FdbCase):
             return shown.getvalue()
         shown = run()
         line = next(line for line in shown.splitlines() if ref in line)
-        self.assertTrue(all(part in line for part in ('DSR-10447', broker['name'], 'they said "received"')), line)
-        self.assertIn(draft['ref'] + '  not sent', shown)
-        self.assertIn('2 requests.', shown)
+        self.assertTrue(all(part in line for part in ('DSR-10447', broker['name'], 'disseram "recebido"')), line)
+        self.assertIn(draft['ref'] + '  não enviado', shown)
+        self.assertIn('2 pedidos.', shown)
         hidden = run('--hide')
         self.assertNotIn(broker['name'], hidden)
         self.assertNotIn('DSR-10447', hidden)
-        self.assertIn('on record', hidden)
-        self.assertIn('company 1', hidden)
-        self.assertIn('No requests to a company whose name contains', run('no company is called this'))
-        self.assertIn('Noted: ' + ref + ' is CASE 4411 to them.', run('--theirs', ref, 'CASE 4411'))
+        self.assertIn('registrado', hidden)
+        self.assertIn('empresa 1', hidden)
+        self.assertIn('Nenhum pedido para uma empresa com', run('no company is called this'))
+        self.assertIn('Anotado: ' + ref + ' é o protocolo CASE 4411 para eles.', run('--theirs', ref, 'CASE 4411'))
         self.assertEqual(storage.load()['requests'][ref]['their_ref'], 'CASE 4411')
-        self.assertIn('No request with reference req-00000000', run('--theirs', 'req-00000000', '1', code=1))
+        self.assertIn('Nenhum pedido com a referência req-00000000', run('--theirs', 'req-00000000', '1', code=1))
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             cli.main(['find', broker['name']])
-        self.assertIn('their number CASE 4411', shown.getvalue())
+        self.assertIn('protocolo CASE 4411', shown.getvalue())
         # Fifty to a page; a page past the last shows the last.
         state = storage.load()
         self.assertEqual([tracker.listing(state, size=1, page=page)['page'] for page in (1, 2, 99)], [1, 2, 2])
@@ -121,12 +121,12 @@ class CliTests(FdbCase):
         storage.save(self.state)
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['find', broker['name']]), 0)
-        self.assertIn('\n      ' + request['ref'] + '  sent ', shown.getvalue())
+        self.assertIn('\n      ' + request['ref'] + '  enviado ', shown.getvalue())
         reply = Path(self.folder.name, 'reply.txt')
         reply.write_text('From: privacy@' + broker['email'].split('@')[1] + '\nSubject: Your privacy request\n\nYour information has been deleted.', encoding='utf-8')
         with mock.patch('builtins.input', lambda prompt='': '1'), contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['reply', str(reply)]), 0)
-        self.assertIn('  1. ' + request['ref'] + '  ' + broker['name'] + '  sent ', shown.getvalue())
+        self.assertIn('  1. ' + request['ref'] + '  ' + broker['name'] + '  enviado ', shown.getvalue())
         self.assertEqual(storage.load()['requests'][request['ref']]['state'], 'done')
 
     def test_cli_sent_all_records_and_reports_queued_follow_up_mail(self):
@@ -138,8 +138,8 @@ class CliTests(FdbCase):
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['sent', 'all']), 0)
         output = shown.getvalue()
-        self.assertIn('Marked as sent: ' + ref + ' (answer-wants_id)', output)
+        self.assertIn('Marcados como enviados: ' + ref + ' (answer-wants_id)', output)
         self.assertNotIn('nothing', output)
         reloaded = storage.load()
         self.assertEqual(reloaded['mail'], [])
-        self.assertTrue(any('Answer wants id sent.' in entry for entry in reloaded['requests'][ref]['log']))
+        self.assertTrue(any('Resposta ao pedido de documento enviado.' in entry for entry in reloaded['requests'][ref]['log']))

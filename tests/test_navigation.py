@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from fuck_data_brokers import commands, laws, menu, prompts, storage
+from larga_meus_dados import commands, laws, menu, prompts, storage
 
 
 class Terminal(io.StringIO):
@@ -54,7 +54,7 @@ class NavigationTests(unittest.TestCase):
                 contextlib.redirect_stdout(out):
             menu.menu()
         load.assert_not_called()
-        self.assertEqual(out.getvalue().count('Choose a listed number'), 2)
+        self.assertEqual(out.getvalue().count('Escolha um dos números da lista'), 2)
 
     def test_local_zero_offers_the_same_quit_confirmation(self):
         with patch.object(prompts, 'read_prompt', return_value='٠'), \
@@ -65,16 +65,16 @@ class NavigationTests(unittest.TestCase):
 
     def test_each_page_shows_only_the_ways_it_can_turn(self):
         out = io.StringIO()
-        with patch.object(prompts, 'read_prompt', side_effect=['f', 'f', EOFError]), contextlib.redirect_stdout(out):
+        with patch.object(prompts, 'read_prompt', side_effect=['a', 'a', EOFError]), contextlib.redirect_stdout(out):
             menu.menu()
-        first, rest = out.getvalue().split('Get started')[1].split('Manage requests')
-        middle, last = rest.split('More tools')
-        self.assertIn('F. Forward', first, 'a new person must see that more options exist')
-        self.assertNotIn('B. Back', first)
-        self.assertIn('B. Back', middle)
-        self.assertIn('F. Forward', middle)
-        self.assertIn('B. Back', last)
-        self.assertNotIn('F. Forward', last)
+        first, rest = out.getvalue().split('Para começar')[1].split('Acompanhar os pedidos')
+        middle, last = rest.split('Mais ferramentas')
+        self.assertIn('A. Avançar', first, 'a new person must see that more options exist')
+        self.assertNotIn('V. Voltar', first)
+        self.assertIn('V. Voltar', middle)
+        self.assertIn('A. Avançar', middle)
+        self.assertIn('V. Voltar', last)
+        self.assertNotIn('A. Avançar', last)
 
     @unittest.skipUnless(os.name == 'posix', 'a real terminal on Linux or macOS')
     def test_arrow_keys_on_a_real_terminal_leave_nothing_in_the_answer(self):

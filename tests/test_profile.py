@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import commands, errors, laws, mcp_server, person, storage, templates, tracker
+from larga_meus_dados import commands, errors, laws, mcp_server, person, storage, templates, tracker
 
 from .support import FdbCase
 
@@ -44,7 +44,7 @@ class ProfileTests(FdbCase):
         tracker.mark_sent(self.state, [first[0]['ref']])
         gone = dict(self.state['requests'][first[0]['ref']])
         storage.save(self.state)
-        result, _ = mcp_call('fdb_setup', name='Avery Exampleton', email='avery.new@example.net', email2='avery@example.com', city='Newtown', place='california')
+        result, _ = mcp_call('lmd_setup', name='Avery Exampleton', email='avery.new@example.net', email2='avery@example.com', city='Newtown', place='california')
         self.state = storage.load()
         self.assertEqual(sorted(result['rewritten']), sorted(r['ref'] for r in first[1:]))
         for ref in result['rewritten']:
@@ -54,7 +54,7 @@ class ProfileTests(FdbCase):
             self.assertNotIn('Sampleville', request['body'])
             self.assertIn('avery.new@example.net', Path(request['draft']).read_text(encoding='utf-8'), 'the .eml draft too')
         self.assertEqual(self.state['requests'][first[0]['ref']]['body'], gone['body'], 'a letter that went out is history')
-        again, _ = mcp_call('fdb_setup', name='Avery Exampleton', email='avery.new@example.net', email2='avery@example.com', city='Newtown', place='california')
+        again, _ = mcp_call('lmd_setup', name='Avery Exampleton', email='avery.new@example.net', email2='avery@example.com', city='Newtown', place='california')
         self.assertEqual(again['rewritten'], [], 'the same details change nothing')
 
     def test_the_form_waiting_after_a_bounce_takes_new_details_but_a_form_after_a_sent_letter_keeps_its_history(self):
@@ -65,7 +65,7 @@ class ProfileTests(FdbCase):
         answered.update(state='form', via='form', body=templates.form_text(self.state['profile'], answered['law'], answered['ref']))
         kept = answered['body']
         storage.save(self.state)
-        result, _ = mcp_call('fdb_setup', name='Avery Q. Exampleton', email='avery@example.com', place='california')
+        result, _ = mcp_call('lmd_setup', name='Avery Q. Exampleton', email='avery@example.com', place='california')
         self.assertEqual(result['rewritten'], [bounced['ref']])
         self.state = storage.load()
         self.assertIn('Avery Q. Exampleton', self.state['requests'][bounced['ref']]['body'], 'a form text carries the name')
@@ -77,7 +77,7 @@ class ProfileTests(FdbCase):
         local = made[1]['broker']
         self.state['brokers'][local]['only'] = ['california']
         storage.save(self.state)
-        mcp_call('fdb_setup', name='Avery Exampleton', email='avery@example.com', place='uk')
+        mcp_call('lmd_setup', name='Avery Exampleton', email='avery@example.com', place='uk')
         self.state = storage.load()
         request = self.state['requests'][made[0]['ref']]
         self.assertEqual(request['law'], person.law_of(self.state))
@@ -98,7 +98,7 @@ class ProfileTests(FdbCase):
             steps = person.more(self.state)
             seen.update(steps)
             self.assertTrue(all('https://' in step for step in steps), place)
-            self.assertEqual(bool(steps), place not in ('brazil', 'switzerland', 'mexico', 'south_africa', 'japan', 'chile', 'argentina', 'colombia', 'ecuador', 'peru', 'uruguay', 'israel', 'other'), place)
+            self.assertEqual(bool(steps), place not in ('switzerland', 'mexico', 'south_africa', 'japan', 'chile', 'argentina', 'colombia', 'ecuador', 'peru', 'uruguay', 'israel', 'other'), place)
         self.assertEqual(len(seen), len(person.MORE))
         self.assertTrue(all(place in laws.PLACES for places, _ in person.MORE for place in places))
         person.set_profile(self.state, 'Sample Person', 'sample@example.com', 'Town', '', '', 'uk')
@@ -106,11 +106,11 @@ class ProfileTests(FdbCase):
 
     def test_international_setup_keeps_location_optional_and_jurisdiction_explicit(self):
         for country, region_label, region in (
-            ('U.K.', 'County or local area', 'Norfolk'),
-            ('Canada', 'Province or territory', 'Québec'),
-            ('Australia', 'State or territory', 'Victoria'),
-            ('日本', 'Prefecture', '東京都'),
-            ('Singapore', 'County, province, state or other region', ''),
+            ('U.K.', 'Condado ou área local', 'Norfolk'),
+            ('Canada', 'Província ou território', 'Québec'),
+            ('Australia', 'Estado ou território', 'Victoria'),
+            ('日本', 'Província (prefeitura)', '東京都'),
+            ('Singapore', 'Estado, província ou outra região', ''),
         ):
             with self.subTest(country=country):
                 state = {}
@@ -123,7 +123,7 @@ class ProfileTests(FdbCase):
 
                 with mock.patch('builtins.input', respond), contextlib.redirect_stdout(io.StringIO()):
                     commands.do_setup(state)
-                self.assertTrue(any(region_label + ' (optional)' in prompt for prompt in prompts))
+                self.assertTrue(any(region_label + ' (opcional)' in prompt for prompt in prompts))
                 profile = state['profile']
                 self.assertEqual((profile['country'], profile['region'], profile['place']), (country, region, 'other'))
                 answers = iter(['', '', '', '', '-', '-', '-', ''])
@@ -132,13 +132,13 @@ class ProfileTests(FdbCase):
                 self.assertEqual(templates.where(state['profile']), '')
 
     def test_setup_asks_again_when_someone_says_they_live_everywhere(self):
-        answers = iter(['Avery Exampleton', 'avery@example.com', '', '', '', '', '', 'everywhere', 'the moon', '5'])  # 5: Canada, outside Quebec, with New Jersey now second on the list
+        answers = iter(['Avery Exampleton', 'avery@example.com', '', '', '', '', '', 'everywhere', 'the moon', '6'])  # 6: Canada, outside Quebec, with Brazil first and New Jersey third on the list
         shown = io.StringIO()
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(shown):
             commands.do_setup(self.state)
         self.assertEqual(self.state['profile']['place'], 'canada_other')
         self.assertEqual(self.state['profile']['name'], 'Avery Exampleton', 'nothing they typed was thrown away')
-        self.assertIn('Pick one number from the list', shown.getvalue())
+        self.assertIn('Escolha um número da lista', shown.getvalue())
         # A missing name on a fresh profile keeps the other answers and asks again.
         self.state['profile'] = None
         answers = iter(['', 'avery@example.com', '', '', '', '', '', str(list(laws.PLACES).index('other') + 1), 'Avery Exampleton', '', '', '', '', '', '', ''])
@@ -147,30 +147,30 @@ class ProfileTests(FdbCase):
         self.assertEqual((self.state['profile']['name'], self.state['profile']['place']), ('Avery Exampleton', 'other'))
 
     def test_a_californian_is_told_about_the_states_own_service(self):
-        answers = iter(['Avery Exampleton', 'avery@example.com', '', '', '', '', '', '1'])
+        answers = iter(['Avery Exampleton', 'avery@example.com', '', '', '', '', '', '2'])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
         self.assertIn('https://privacy.ca.gov/drop/', shown.getvalue())
-        self.assertIn('every 45 days', shown.getvalue())
-        answers = iter(['Avery Exampleton', 'avery@example.com', 'avery.other@example.com', 'n', '', '', '', '', '6'])
+        self.assertIn('a cada 45 dias', shown.getvalue())
+        answers = iter(['Avery Exampleton', 'avery@example.com', 'avery.other@example.com', 'n', '', '', '', '', '7'])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
         self.assertNotIn('DROP', shown.getvalue())
         self.assertEqual(self.state['profile']['email2'], 'avery.other@example.com')
-        self.assertIn('both email addresses', shown.getvalue())
+        self.assertIn('os dois e-mails', shown.getvalue())
         storage.save(self.state)
-        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'fdb_setup', 'arguments': {'name': 'Avery Exampleton', 'email': 'avery@example.com', 'place': 'california'}}})['result']
+        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'lmd_setup', 'arguments': {'name': 'Avery Exampleton', 'email': 'avery@example.com', 'place': 'california'}}})['result']
         self.assertIn('privacy.ca.gov/drop', result['content'][0]['text'])
 
     def test_setup_says_where_letters_go_from_with_your_own_domain_and_several_addresses(self):
         answers = iter(['Avery Exampleton', 'avery@example.com', 'a@example.org, b@example.net', 'n', 'optout.example.net', '', '', '', '6'])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
-        self.assertIn('Each broker is written from an address of its own at optout.example.net', shown.getvalue())
-        self.assertIn('Letters give brokers avery@example.com, a@example.org, b@example.net to find you by.', shown.getvalue())
-        self.assertNotIn('both email addresses', shown.getvalue())
+        self.assertIn('Cada empresa recebe a carta de um endereço próprio em optout.example.net', shown.getvalue())
+        self.assertIn('As cartas dão às empresas avery@example.com, a@example.org, b@example.net para encontrar você.', shown.getvalue())
+        self.assertNotIn('os dois e-mails', shown.getvalue())
         answers = iter(['', '', '', '', '-', '', '', '', ''])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
         self.assertNotIn('alias_domain', self.state['profile'])
-        self.assertIn('Letters will list all 3 email addresses', shown.getvalue())
+        self.assertIn('As cartas vão listar os 3 e-mails', shown.getvalue())

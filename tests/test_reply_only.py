@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import commands, errors, mcp_server, pages, person, roster, storage, tracker
+from larga_meus_dados import commands, errors, mcp_server, pages, person, roster, storage, tracker
 
 from .support import REGISTRY, FdbCase
 
@@ -54,11 +54,11 @@ class ReplyOnlyTests(FdbCase):
         self.state['brokers']['form-only'] = {'name': 'Form Only Broker Inc', 'email': '', 'website': 'https://formonly.example.com', 'rights_url': 'https://formonly.example.com/privacy'}
         tracker.prepare_forms(self.state, 10, 'form only')
         page = Path(pages.write_forms_page(self.state)).read_text(encoding='utf-8')
-        self.assertIn('data-copy="' + KNOWN + '">Copy email', page)
+        self.assertIn('data-copy="' + KNOWN + '">Copiar e-mail', page)
         self.assertNotIn(NEW, page)
         storage.save(self.state)
         call = lambda tool, **args: json.loads(mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': tool, 'arguments': args}})['result']['content'][0]['text'])
-        enter = call('fdb_forms', match='form only')['forms'][0]['enter']
+        enter = call('lmd_forms', match='form only')['forms'][0]['enter']
         self.assertEqual(enter['email'], KNOWN)
         self.assertNotIn('email2', enter)
         self.assertNotIn(NEW, json.dumps(enter))
@@ -75,17 +75,17 @@ class ReplyOnlyTests(FdbCase):
         self.assertIn('Other email address: ' + other, letter['body'])
         self.assertIn('I am writing from ' + alias, letter['body'])
         send = Path(pages.write_send_page(self.state)).read_text(encoding='utf-8')
-        self.assertIn('<b>From:</b> ' + alias, send, 'a mail link cannot choose the From address, so the card names it')
+        self.assertIn('<b>De:</b> ' + alias, send, 'a mail link cannot choose the From address, so the card names it')
         self.state['brokers']['form-only'] = {'name': 'Form Only Broker Inc', 'email': '', 'website': 'https://formonly.example.com', 'rights_url': 'https://formonly.example.com/privacy'}
         tracker.prepare_forms(self.state, 10, 'form only')
         page = Path(pages.write_forms_page(self.state)).read_text(encoding='utf-8')
-        self.assertIn('data-copy="' + KNOWN + '">Copy email', page)
-        self.assertIn('data-copy="' + other + '">Copy other email', page)
+        self.assertIn('data-copy="' + KNOWN + '">Copiar e-mail', page)
+        self.assertIn('data-copy="' + other + '">Copiar outro e-mail', page)
         self.assertNotIn('optout.example.net', page, 'no broker can find you by a per-broker address')
         self.assertNotIn(NEW, page)
         storage.save(self.state)
         call = lambda tool, **args: json.loads(mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': tool, 'arguments': args}})['result']['content'][0]['text'])
-        enter = call('fdb_forms', match='form only')['forms'][0]['enter']
+        enter = call('lmd_forms', match='form only')['forms'][0]['enter']
         self.assertEqual((enter['email'], enter['email2']), (KNOWN, other), 'one address per value')
 
     def test_switching_it_on_rewrites_only_letters_not_sent_yet(self):
@@ -96,7 +96,7 @@ class ReplyOnlyTests(FdbCase):
         old_sent_body = sent['body']
         storage.save(self.state)
         call = lambda tool, **args: json.loads(mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': tool, 'arguments': args}})['result']['content'][0]['text'])
-        out = call('fdb_setup', name='Avery Exampleton', email=NEW, email2=KNOWN, city='Sampleville', region='CA', country='USA', place='california', reply_only='yes')
+        out = call('lmd_setup', name='Avery Exampleton', email=NEW, email2=KNOWN, city='Sampleville', region='CA', country='USA', place='california', reply_only='yes')
         self.assertTrue(out['reply_only'])
         self.assertEqual(out['rewritten'], [waiting['ref']])
         state = storage.load()
@@ -110,19 +110,19 @@ class ReplyOnlyTests(FdbCase):
             commands.do_setup(self.state)
         self.assertEqual(self.state['profile']['name'], 'Avery Exampleton')
         self.assertNotIn('reply_only', self.state['profile'])
-        self.assertIn('both email addresses', shown.getvalue())
+        self.assertIn('os dois e-mails', shown.getvalue())
         # And a "y" kept the same way stays yes; setup run again later shows it as the default.
         self.state['profile'] = None
         answers = iter(['', NEW, KNOWN, 'y', '', '', '', '', '1', 'Avery Exampleton', '', '', '', '', '', '', '', ''])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
         self.assertTrue(self.state['profile']['reply_only'])
-        self.assertIn('Letters give brokers only ' + KNOWN, shown.getvalue())
+        self.assertIn('As cartas dão às empresas só ' + KNOWN, shown.getvalue())
         asked = []
         answers = iter([''] * 9)
         with mock.patch('builtins.input', lambda prompt='': asked.append(prompt) or next(answers)), contextlib.redirect_stdout(io.StringIO()):
             commands.do_setup(self.state)
-        self.assertTrue(any('(y/n) [y]' in prompt for prompt in asked))
+        self.assertTrue(any('(s/n) [s]' in prompt for prompt in asked))
         self.assertTrue(self.state['profile']['reply_only'])
 
     def test_setup_asks_about_it_only_when_there_is_a_second_address_and_insists_on_y_or_n(self):
@@ -135,7 +135,7 @@ class ReplyOnlyTests(FdbCase):
         answers = iter(['', '', KNOWN, 'maybe', 'yes', '', '', '', '', ''])
         with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_setup(self.state)
-        self.assertIn('Answer y or n.', shown.getvalue())
+        self.assertIn('Responda s ou n.', shown.getvalue())
         self.assertTrue(self.state['profile']['reply_only'])
         # /back from the field after it skips over it when there is no second address.
         answers = iter(['', '', '-', '/back', '/back', '', '', '', '', '', '', ''])

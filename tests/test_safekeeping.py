@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import cli, errors, inbound, mcp_server, replies, storage, tracker
+from larga_meus_dados import cli, errors, inbound, mcp_server, replies, storage, tracker
 
 from .support import FdbCase
 
@@ -24,8 +24,8 @@ SRC = str(Path(__file__).resolve().parent.parent / 'src')
 
 
 def another_run(code):
-    """A second copy of the tool, started while this one is at work. FDB_HOME is inherited from the test."""
-    return subprocess.run([sys.executable, '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from fuck_data_brokers import main, storage, errors\n' + code, SRC],
+    """A second copy of the tool, started while this one is at work. LMD_HOME is inherited from the test."""
+    return subprocess.run([sys.executable, '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from larga_meus_dados import main, storage, errors\n' + code, SRC],
                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
 
 
@@ -37,7 +37,7 @@ class SafekeepingTests(FdbCase):
         with storage.one_at_a_time():  # this run is in the middle of sending
             other = another_run('storage.LOCK_WAIT = 0\nsys.exit(main(["sent", "all"]))')
             self.assertEqual(other.returncode, 1, other.stdout + other.stderr)
-            self.assertIn('Another run of this tool is still working', other.stdout)
+            self.assertIn('Outra execução desta ferramenta ainda está trabalhando', other.stdout)
             self.assertNotIn('Traceback', other.stdout + other.stderr)
             self.assertEqual(storage.load()['requests'][letter['ref']]['state'], 'draft', 'the run that had to wait changed nothing')
             with storage.one_at_a_time():  # the run that holds it is never locked out by itself
@@ -59,7 +59,7 @@ class SafekeepingTests(FdbCase):
                 storage.save(self.state)
         with mock.patch.object(storage, 'open', side_effect=PermissionError(errno.EACCES, 'read-only'), create=True):
             with storage.one_at_a_time(wait=0):
-                self.assertEqual(tracker.status(storage.load())['requests'], 0)
+                self.assertEqual(tracker.status(storage.load())['pedidos'], 0)
 
     def test_a_mail_server_that_never_answers_does_not_hold_the_next_run_up(self):
         silent = socket.socket()
@@ -76,15 +76,15 @@ class SafekeepingTests(FdbCase):
         held = another_run('storage.LOCK_WAIT = 0\n'
                            'with storage.one_at_a_time():\n'
                            '    import subprocess\n'
-                           '    code = "import sys; sys.path.insert(0, sys.argv[1]); from fuck_data_brokers import storage, mcp_server; storage.LOCK_WAIT = 0; '
+                           '    code = "import sys; sys.path.insert(0, sys.argv[1]); from larga_meus_dados import storage, mcp_server; storage.LOCK_WAIT = 0; '
                            'print(mcp_server.mcp_line(sys.argv[2])[\'result\'][\'content\'][0][\'text\'])"\n'
-                           '    print(subprocess.run([sys.executable, "-c", code, sys.argv[1], \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fdb_status"}}\'], capture_output=True, text=True).stdout)')
-        self.assertIn('Another run of this tool is still working', held.stdout, held.stderr)
+                           '    print(subprocess.run([sys.executable, "-c", code, sys.argv[1], \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lmd_status"}}\'], capture_output=True, text=True).stdout)')
+        self.assertIn('Outra execução desta ferramenta ainda está trabalhando', held.stdout, held.stderr)
 
     @unittest.skipUnless(os.name == 'posix', 'file modes are a POSIX thing')
     def test_other_accounts_on_the_computer_cannot_read_your_letters(self):
         home = Path(self.folder.name, 'made-by-the-tool')
-        os.environ['FDB_HOME'] = str(home)
+        os.environ['LMD_HOME'] = str(home)
         self.state = storage.load()
         self.person()
         tracker.prepare(self.state, 1)
@@ -126,7 +126,7 @@ class SafekeepingTests(FdbCase):
 
     def test_a_state_file_from_before_a_key_existed_still_loads(self):
         Path(self.folder.name, 'state.json').write_text('{"profile": null}', encoding='utf-8')
-        self.assertEqual(tracker.status(storage.load())['requests'], 0)
+        self.assertEqual(tracker.status(storage.load())['pedidos'], 0)
 
     def test_the_mcp_server_outlives_anything_a_client_sends(self):
         ping, note = {'jsonrpc': '2.0', 'id': 7, 'method': 'ping'}, {'jsonrpc': '2.0', 'method': 'notifications/initialized'}

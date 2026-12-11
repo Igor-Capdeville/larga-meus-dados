@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import browser, cli, errors, persona, storage
+from larga_meus_dados import browser, cli, errors, persona, storage
 
 from .support import FdbCase
 
@@ -190,8 +190,8 @@ class PersonaTests(FdbCase):
             self.assertEqual(cli.main(['persona', 'run', 'tractor', '--minutes', '0']), 1)
         text = shown.getvalue()
         self.assertIn('Vintage Tractor Collector', text)
-        self.assertIn('never touched', text)
-        self.assertIn('No persona worn yet', text)
+        self.assertIn('nunca são tocados', text)
+        self.assertIn('Nenhuma persona usada ainda', text)
         persona.check(json.loads(text[text.index('{'):text.index('}') + 1]))
 
 
@@ -287,7 +287,7 @@ while True:
                 pass
 
     def test_no_browser_on_the_computer_is_said_in_plain_words(self):
-        with mock.patch.dict(os.environ, {'FDB_BROWSER': str(Path(self.folder.name, 'nothing-here'))}):
+        with mock.patch.dict(os.environ, {'LMD_BROWSER': str(Path(self.folder.name, 'nothing-here'))}):
             with self.assertRaises(errors.Oops):
                 browser.find()
         self.assertTrue(storage.home().exists())

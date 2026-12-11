@@ -6,7 +6,7 @@ import textwrap
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import cli, clock, errors, inbound, laws, records, replies, roster, storage, templates, tracker
+from larga_meus_dados import cli, clock, errors, inbound, laws, records, replies, roster, storage, templates, tracker
 
 from .support import FdbCase
 
@@ -303,7 +303,7 @@ class ReplyTests(FdbCase):
         }
         for text, kind in cases.items():
             self.assertEqual(replies.classify(text), kind, text)
-        self.assertIn('expire', replies.MEANING['click_link'])
+        self.assertIn('expiram', replies.MEANING['click_link'])
 
     def test_what_may_be_needed_or_a_later_email_will_say_is_not_what_happened(self):
         # Issue 97: a condition said in the passive was read as a demand, and what a later email will confirm as done.
@@ -374,16 +374,16 @@ class ReplyTests(FdbCase):
         odd = 'Your file is now in the purge queue with our vendor.'
         first = replies.read_reply(self.state, request['ref'], odd)
         self.assertEqual(first['kind'], 'unclear')
-        self.assertIn('teach', first['meaning'])
+        self.assertIn('ensinar', first['meaning'])
         # What it is taught must be a meaning it knows and plain words that say nothing about the person.
         for kind, phrase in [('nonsense', 'purge queue'), ('unclear', 'purge queue'), ('received', 'queue'),
                              ('received', 'ticket 4471 purge queue'), ('received', 'write to sample@example.com please'), ('received', 'see example.com/optout page')]:
             with self.assertRaises(errors.Oops, msg=phrase):
                 replies.teach(self.state, kind, phrase)
         # Each refusal says what was wrong, so a phrase that is only too long is not mistaken for one that names someone.
-        with self.assertRaisesRegex(errors.Oops, 'that was 14'):
+        with self.assertRaisesRegex(errors.Oops, 'foram 14'):
             replies.teach(self.state, 'received', 'please allow sufficient time for our team to verify your identity and process it')
-        with self.assertRaisesRegex(errors.Oops, 'numbers, addresses and links'):
+        with self.assertRaisesRegex(errors.Oops, 'números, endereços e links'):
             replies.teach(self.state, 'received', 'ticket 4471 purge queue')
         self.assertEqual(replies.teach(self.state, 'received', '  In the PURGE queue ')['share'], ['received: in the purge queue'])
         self.assertEqual(replies.read_reply(self.state, request['ref'], odd)['kind'], 'received')
@@ -466,8 +466,8 @@ class ReplyTests(FdbCase):
         self.assertEqual((first['their_ref'], request['their_ref']), ('48213', '48213'))
         replies.read_reply(self.state, ref, 'Re: ' + request['subject'] + '\n\nCase 99887 was opened for your request.')
         self.assertEqual(request['their_ref'], '48213')
-        self.assertTrue(any(line.endswith('Their reference: 99887.') for line in request['log']))
-        self.assertIn('their number 48213', replies.about(self.state, ref))
+        self.assertTrue(any(line.endswith('Protocolo deles: 99887.') for line in request['log']))
+        self.assertIn('protocolo 48213', replies.about(self.state, ref))
 
     def test_a_reply_that_lost_its_reference_offers_the_requests_it_may_answer(self):
         # Issue 115: brokers rewrite subject lines, and the reference goes with them. What stays is the broker.
@@ -479,8 +479,8 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.maybe_refs(self.state, signed), [request['ref']])
         with self.assertRaises(errors.Oops) as caught:
             replies.read_reply(self.state, '', signed)
-        self.assertIn('which request', str(caught.exception))
-        self.assertIn('may answer: ' + request['ref'] + '  ' + broker['name'] + '  sent ', str(caught.exception))
+        self.assertIn('a qual pedido', str(caught.exception))
+        self.assertIn('pode ser sobre: ' + request['ref'] + '  ' + broker['name'] + '  enviado ', str(caught.exception))
         self.assertEqual(request['state'], 'sent', 'nothing is recorded until the person says which')
         # Its name in the letter it quotes counts, as whole words without the legal form; a longer name does not.
         self.assertEqual(replies.maybe_refs(self.state, 'Dear ' + broker['name'].upper() + ' LLC,\n> I am writing about'), [request['ref']])
@@ -502,7 +502,7 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.maybe_refs(self.state, 'We have deleted your data.'), [])
         with self.assertRaises(errors.Oops) as caught:
             replies.read_reply(self.state, '', 'We have deleted your data.')
-        self.assertIn('Looking the company up by name', str(caught.exception))
+        self.assertIn('Buscar a empresa pelo nome', str(caught.exception))
 
     def test_a_reply_finds_its_own_request_and_an_empty_paste_is_refused(self):
         request = self.sent_request()
@@ -514,7 +514,7 @@ class ReplyTests(FdbCase):
         self.assertEqual(other['state'], 'sent', 'the other request is untouched')
         with self.assertRaises(errors.Oops) as caught:
             replies.read_reply(self.state, '', 'Your information has been deleted.')
-        self.assertIn('which request', str(caught.exception))
+        self.assertIn('a qual pedido', str(caught.exception))
         with self.assertRaises(errors.Oops):
             replies.read_reply(self.state, other['ref'], '   \n')
         reply = Path(self.folder.name, 'reply.txt')
@@ -526,7 +526,7 @@ class ReplyTests(FdbCase):
         # Issue 113: a reference given by hand loses to a reply that names only another broker's request: nothing is recorded.
         self.state = storage.load()
         mixed = 'Subject: RE: ' + self.state['requests'][request['ref']]['subject'] + '\n\nWe could not verify you, so your request is denied.'
-        with self.assertRaisesRegex(errors.Oops, 'names ' + request['ref'] + r' \(Example Broker 1\), not ' + other['ref']):
+        with self.assertRaisesRegex(errors.Oops, 'cita ' + request['ref'] + r' \(Example Broker 1\), não ' + other['ref']):
             replies.read_reply(self.state, other['ref'], mixed)
         self.assertEqual(self.state['requests'][other['ref']]['state'], 'no_record')
         self.assertEqual(replies.read_reply(self.state, request['ref'], mixed)['kind'], 'refused', 'the reference it names is fine')
@@ -592,7 +592,7 @@ class ReplyTests(FdbCase):
         result = replies.read_reply(self.state, request['ref'], 'Please click the link below to verify your email address.')
         self.assertEqual(result['kind'], 'click_link')
         self.assertIsNone(result['answer'])
-        self.assertIn('never clicks links', result['meaning'])
+        self.assertIn('nunca clica em links', result['meaning'])
         self.assertEqual(self.state['requests'][request['ref']]['state'], 'sent', 'the request stays open')
 
     def test_a_second_use_our_form_reply_after_the_form_went_in_changes_nothing(self):
@@ -607,5 +607,5 @@ class ReplyTests(FdbCase):
         due = request['due_at']
         again = replies.read_reply(self.state, ref, portal)
         self.assertEqual(again['kind'], 'use_form')
-        self.assertIn('already submitted', again['meaning'])
+        self.assertIn('já foi enviado', again['meaning'])
         self.assertEqual((request['state'], request['due_at']), ('sent', due), 'it stays off the forms page and the clock keeps running')

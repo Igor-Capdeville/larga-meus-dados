@@ -1,0 +1,13 @@
+{
+ "name": "Backyard Astronomer",
+ "about": "Fica no frio olhando para cima, e lê sobre telescópios o resto do tempo.",
+ "sites": [
+  "https://skyandtelescope.org/",
+  "https://www.space.com/",
+  "https://www.space.com/stargazing",
+  "https://www.astronomy.com/",
+  "https://earthsky.org/",
+  "https://earthsky.org/tonight/"
+ ],
+ "checked": "2026-12-05"
+}

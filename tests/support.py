@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import person, registry, roster, storage, tracker
+from larga_meus_dados import person, registry, roster, storage, tracker
 
 
 REGISTRY = (
@@ -26,10 +26,10 @@ class FdbCase(unittest.TestCase):
 
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
-        env = mock.patch.dict(os.environ, {'FDB_HOME': self.folder.name})
+        env = mock.patch.dict(os.environ, {'LMD_HOME': self.folder.name})
         env.start()
         self.addCleanup(env.stop)
-        for key in ('FDB_SMTP_HOST', 'FDB_SMTP_PORT', 'FDB_SMTP_SSL', 'FDB_SMTP_PASS', 'FDB_SMTP_USER', 'FDB_IMAP_HOST'):
+        for key in ('LMD_SMTP_HOST', 'LMD_SMTP_PORT', 'LMD_SMTP_SSL', 'LMD_SMTP_PASS', 'LMD_SMTP_USER', 'LMD_IMAP_HOST'):
             os.environ.pop(key, None)
         self.state = storage.load()
         # The tests build their own lists; the platform file shipped with the tool is used only by the tests that say so.

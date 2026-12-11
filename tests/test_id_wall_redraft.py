@@ -1,6 +1,6 @@
 """When your details change, a letter that goes by email because a form demanded ID keeps saying why."""
 
-from fuck_data_brokers import person, records, templates, tracker
+from larga_meus_dados import person, records, templates, tracker
 
 from .support import FdbCase
 

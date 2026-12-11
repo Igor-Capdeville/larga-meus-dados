@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import addresses, cli, clock, commands, errors, mcp_server, pages, person, records, registry, replies, roster, storage, tracker
+from larga_meus_dados import addresses, cli, clock, commands, errors, mcp_server, pages, person, records, registry, replies, roster, storage, tracker
 
 from .support import FdbCase
 
@@ -32,7 +32,7 @@ class RequestTests(FdbCase):
             self.state['brokers'][key] = {'name': name, 'email': '', 'website': 'https://' + key + '.example.com'}
         self.assertEqual([self.state['brokers'][r['broker']]['name'] for r in tracker.prepare_forms(self.state, 10, 'beta')], ['Beta Lookup LLC'])
         storage.save(self.state)
-        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'fdb_forms', 'arguments': {'match': 'gamma'}}})['result']
+        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'lmd_forms', 'arguments': {'match': 'gamma'}}})['result']
         self.assertFalse(result['isError'])
         named = [form['broker'] for form in json.loads(result['content'][0]['text'])['forms']]
         self.assertEqual(sorted(named), ['Beta Lookup LLC', 'Gamma Forms Ltd'], 'over MCP too, only the named broker gets a new sheet; the earlier one is still waiting')
@@ -56,7 +56,7 @@ class RequestTests(FdbCase):
         self.assertEqual(tracker.chase(self.state)['complaints'], [], 'not before the notice period ends')
         self.state['requests'][ref]['notice_due'] = clock.now() - 1
         complaint = tracker.chase(self.state)['complaints'][0]
-        self.assertEqual(complaint['regulator'], 'the California Privacy Protection Agency')
+        self.assertEqual(complaint['regulator'], 'California Privacy Protection Agency')
         self.assertIn('https://cppa.ca.gov/webapplications/complaint', complaint['how'])
 
     def test_a_broker_that_insists_on_its_form_goes_to_the_forms_page_for_the_person_to_fill(self):
@@ -68,10 +68,10 @@ class RequestTests(FdbCase):
         page = Path(pages.write_forms_page(self.state)).read_text(encoding='utf-8')
         self.assertIn('href="https://broker1.example.com/privacy"', page)
         self.assertIn('data-copy="Avery Exampleton"', page)
-        self.assertIn('data-copy="Sampleville">Copy locality', page)
-        self.assertIn('data-copy="CA">Copy region', page)
-        self.assertIn('data-copy="USA">Copy country or territory', page)
-        self.assertIn('do their CAPTCHA', page)
+        self.assertIn('data-copy="Sampleville">Copiar cidade', page)
+        self.assertIn('data-copy="CA">Copiar estado', page)
+        self.assertIn('data-copy="USA">Copiar país', page)
+        self.assertIn('resolva o CAPTCHA', page)
         self.assertEqual(tracker.mark_sent(self.state, [request['ref']]), [request['ref']])
         self.assertEqual(self.state['requests'][request['ref']]['state'], 'sent')
         # A form address that is not a plain web address is never offered.
@@ -103,7 +103,7 @@ class RequestTests(FdbCase):
         replies.read_reply(self.state, ref, 'Please send a copy of your passport.')
         self.assertEqual([m['label'] for m in self.state['mail']], ['answer-wants_id'])
         page = Path(pages.write_send_page(self.state)).read_text(encoding='utf-8')
-        self.assertIn('answer wants id', page)
+        self.assertIn('resposta ao pedido de documento', page)
         self.assertIn('I do not agree to send one', page)
         person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', 'Sampleville', 'CA', 'USA', 'california')
         seen, server, no_wait = self.mail_server()
@@ -154,7 +154,7 @@ class RequestTests(FdbCase):
         storage.save(self.state)
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['skip', ref]), 0)
-        self.assertIn('nothing was waiting', shown.getvalue())
+        self.assertIn('nada esperava envio', shown.getvalue())
 
     def test_skip_with_the_reference_of_an_unsent_first_letter_leaves_that_broker_out(self):  # issue 64
         self.person()
@@ -166,10 +166,10 @@ class RequestTests(FdbCase):
             self.assertEqual(cli.main(['sent', 'all']), 0)
         state, said = storage.load(), shown.getvalue()
         name = state['brokers'][alpha['broker']]['name']
-        self.assertIn('Skipping 1 brokers: ' + name, said)
+        self.assertIn('Pulando 1 empresas: ' + name, said)
         self.assertEqual((alpha['ref'] in state['requests'], state['skip']), (False, [alpha['broker']]), 'thrown away, as when skipped by name')
         self.assertNotIn(name, (Path(self.folder.name) / 'outbox' / 'send.html').read_text(encoding='utf-8'))
-        self.assertEqual(said.split('Marked as sent:')[1].split(), [beta['ref']])
+        self.assertEqual(said.split('Marcados como enviados:')[1].split(), [beta['ref']])
         self.assertNotIn(alpha['broker'], [r['broker'] for r in tracker.prepare(state, 100)], 'and never written again')
 
     def test_sent_and_skip_take_only_the_email_named_when_several_share_a_reference(self):  # issue 67
@@ -185,8 +185,8 @@ class RequestTests(FdbCase):
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             self.assertEqual(cli.main(['sent', ref]), 1)
             self.assertEqual(cli.main(['skip', ref]), 1)
-        self.assertIn('sent ' + ref + ':answer-wants_id', shown.getvalue(), 'it says how to name the one that went')
-        self.assertIn('skip ' + ref + ':answer-wants_id', shown.getvalue())
+        self.assertIn('enviados ' + ref + ':answer-wants_id', shown.getvalue(), 'it says how to name the one that went')
+        self.assertIn('pular ' + ref + ':answer-wants_id', shown.getvalue())
         state = storage.load()
         self.assertEqual(len(state['mail']), 2, 'nothing is recorded or set aside when it is not clear which one')
         aside = json.loads(json.dumps(state))
@@ -196,14 +196,14 @@ class RequestTests(FdbCase):
         self.assertEqual([m['label'] for m in state['mail']], ['reminder'], 'the reminder still waits on the send page')
         self.assertEqual(tracker.record_sent(state, [ref]), [ref + ' (reminder)'], 'with one left, the reference alone is enough')
         log = ' '.join(state['requests'][ref]['log'])
-        self.assertEqual((log.count('Answer wants id sent.'), log.count('Reminder sent.')), (1, 1))
+        self.assertEqual((log.count('Resposta ao pedido de documento enviado.'), log.count('Lembrete enviado.')), (1, 1))
 
     def test_status_tells_an_answer_written_from_an_answer_sent(self):  # issue 65
         ref = self.sent_request('california')['ref']
         replies.read_reply(self.state, ref, 'Please send a copy of your passport.')
-        self.assertEqual(tracker.status(self.state)['by_state'], {'answer written, not sent': 1})
+        self.assertEqual(tracker.status(self.state)['por_situacao'], {'resposta escrita, não enviada': 1})
         tracker.mark_sent(self.state, [ref])  # the person sent it and said so
-        self.assertEqual(tracker.status(self.state)['by_state'], {'you answered their excuse': 1})
+        self.assertEqual(tracker.status(self.state)['por_situacao'], {'você respondeu a desculpa': 1})
 
     def test_find_tells_a_letter_waiting_to_go_from_one_sent(self):  # issue 66
         self.person()
@@ -211,9 +211,9 @@ class RequestTests(FdbCase):
         letter, sheet = tracker.prepare(self.state, 1)[0], tracker.prepare(self.state, 1, 'Example Broker 2')[0]
         sheet.update(via='form')  # the same request as a form sheet, for a broker with only a form
         first, second = (self.state['brokers'][r['broker']]['name'] for r in (letter, sheet))
-        self.assertEqual((status(first), status(second)), ('letter written, not sent', 'form sheet written, not submitted'))
+        self.assertEqual((status(first), status(second)), ('carta escrita, não enviada', 'texto para formulário escrito, não enviado'))
         tracker.mark_sent(self.state, [letter['ref'], sheet['ref']])
-        self.assertEqual((status(first), status(second)), ('already asked', 'already asked'))
+        self.assertEqual((status(first), status(second)), ('já recebeu pedido', 'já recebeu pedido'))
 
     def test_a_broker_that_never_answers_a_reminder_can_be_reported_too(self):
         request = self.sent_request('canada_other')
@@ -227,8 +227,8 @@ class RequestTests(FdbCase):
         self.assertEqual(tracker.chase(self.state)['complaints'], [], 'its days start when it goes')
         request['reminded'] = clock.now() - 15 * clock.DAY
         complaint = tracker.chase(self.state)['complaints'][0]
-        self.assertEqual(complaint['why'], 'never answered, even after a reminder')
-        self.assertEqual(complaint['regulator'], 'the Office of the Privacy Commissioner of Canada')
+        self.assertEqual(complaint['why'], 'nunca respondeu, mesmo depois de um lembrete')
+        self.assertEqual(complaint['regulator'], 'Office of the Privacy Commissioner of Canada')
         # With no law behind the request there is nobody to report to.
         state = {'profile': None, 'brokers': {}, 'requests': {}}
         person.set_profile(state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'other')
@@ -255,8 +255,8 @@ class RequestTests(FdbCase):
         self.assertEqual(tracker.chase(self.state)['complaints'], [], 'not straight after the reminder')
         request['reminded'] = clock.now() - 15 * clock.DAY
         complaint = tracker.chase(self.state)['complaints'][0]
-        self.assertEqual(complaint['why'], 'did not carry it out, even after a reminder')
-        self.assertEqual(complaint['regulator'], 'the Office of the Privacy Commissioner of Canada')
+        self.assertEqual(complaint['why'], 'não atendeu o pedido, mesmo depois de um lembrete')
+        self.assertEqual(complaint['regulator'], 'Office of the Privacy Commissioner of Canada')
 
     def test_a_reminder_or_final_notice_counts_from_when_it_goes_not_when_it_is_written(self):
         # Issue 113: a complaint must never describe a notice the broker never got.
@@ -275,7 +275,7 @@ class RequestTests(FdbCase):
         with at(16):
             self.assertEqual(tracker.chase(self.state)['complaints'], [])
         with at(18):
-            self.assertEqual(tracker.chase(self.state)['complaints'][0]['why'], 'refused twice and ignored the final notice')
+            self.assertEqual(tracker.chase(self.state)['complaints'][0]['why'], 'recusou duas vezes e ignorou o aviso final')
         # A reminder is the same: written on day 0, sent on day 20, ignored only from day 20 + SILENCE_DAYS.
         quiet = self.sent_request('california')
         quiet['due_at'] = clock.now() - 1
@@ -297,14 +297,14 @@ class RequestTests(FdbCase):
         self.assertIn('you have not confirmed that it was carried out', reminder['body'])
         tracker.mark_sent(self.state, [request['ref'] + ':answer-wants_id', request['ref'] + ':reminder'])  # the answer and the reminder went
         request['reminded'] = clock.now() - 40 * clock.DAY
-        self.assertEqual(tracker.chase(self.state)['complaints'][0]['why'], 'did not carry it out, even after a reminder')
+        self.assertEqual(tracker.chase(self.state)['complaints'][0]['why'], 'não atendeu o pedido, mesmo depois de um lembrete')
 
     def test_state_survives_a_restart_and_is_one_plain_file(self):
         self.sent_request()
         storage.save(self.state)
         again = storage.load()
         self.assertEqual(again, self.state)
-        self.assertEqual(tracker.status(again)['by_state'], {'sent, waiting': 1})
+        self.assertEqual(tracker.status(again)['por_situacao'], {'enviada, aguardando': 1})
         self.assertEqual([p.name for p in Path(self.folder.name).iterdir() if p.is_file()], ['state.json'])
 
     def test_a_form_that_demands_id_is_not_the_end_of_the_request(self):
@@ -327,17 +327,17 @@ class RequestTests(FdbCase):
         self.assertIn('will not accept this request without a government identity document', moved['body'])
         self.assertIn('1798.105', moved['body'])
         self.assertIn(ref, [item['ref'] for item in records.unsent(self.state)], 'it is on the send page now')
-        self.assertIn('send page', result['meaning'])
+        self.assertIn('página de envio', result['meaning'])
         # 3. No email anywhere and the only form wants ID: that is a refusal, and the regulator is next.
         self.state['brokers']['me-wall'] = {'name': 'Form Only Broker', 'email': '', 'website': 'wall.example.com', 'rights_url': '', 'source': 'added by you'}
         wall = tracker.prepare_forms(self.state, 5)[0]
         result = tracker.form_demands_id(self.state, wall['ref'])
         self.assertEqual(wall['state'], 'id_wall')
-        self.assertIn('Complain to the California Privacy Protection Agency', result['meaning'])
+        self.assertIn('Reclame para California Privacy Protection Agency', result['meaning'])
         complaints = [c for c in tracker.chase(self.state)['complaints'] if c['ref'] == wall['ref']]
-        self.assertEqual(complaints[0]['why'], 'takes requests only through a form that demands an identity document')
-        self.assertIn('screenshot of the form', complaints[0]['include'])
-        self.assertIn('their only form demands ID', tracker.status(self.state)['by_state'])
+        self.assertEqual(complaints[0]['why'], 'só aceita pedidos por um formulário que exige documento de identidade')
+        self.assertIn('captura de tela do formulário', complaints[0]['include'])
+        self.assertIn('o único formulário exige documento', tracker.status(self.state)['por_situacao'])
         # A request that is not on a form cannot be marked this way.
         other = tracker.prepare(self.state, 1)[0]
         with self.assertRaises(errors.Oops):
@@ -352,7 +352,7 @@ class RequestTests(FdbCase):
         with offline, mock.patch.object(registry, 'BUNDLED_LIST', Path(self.folder.name, 'none.json')):
             first = tracker.routine(self.state, 5)
             self.assertEqual((first['letters_written'], first['waiting_to_send'], first['sent']), (5, 5, []))
-            self.assertIn('not refreshed', first['notes'][0], 'a list that cannot be refreshed does not stop the run')
+            self.assertIn('não foi atualizada', first['notes'][0], 'a list that cannot be refreshed does not stop the run')
             self.assertTrue(Path(first['send_page']).exists() and Path(first['forms_page']).exists())
             again = tracker.routine(self.state, 5)
             self.assertEqual(again['letters_written'], 5, 'the next five brokers, never the same ones')
@@ -366,11 +366,11 @@ class RequestTests(FdbCase):
             # Asked to send with no password set: nothing goes out, and it says why.
             quiet = tracker.routine(self.state, 0, send=True)
             self.assertEqual(quiet['sent'], [])
-            self.assertIn('Nothing was sent', quiet['notes'][-1])
+            self.assertIn('Nada foi enviado', quiet['notes'][-1])
             # With the password set, it sends and records.
             person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', 'Sampleville', 'CA', 'USA', 'california')
             seen, server, no_wait = self.mail_server()
-            with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_PASS': 'app-password-for-test'}):
+            with server, no_wait, mock.patch.dict(os.environ, {'LMD_SMTP_PASS': 'app-password-for-test'}):
                 sent = tracker.routine(self.state, 0, send=True)
             self.assertEqual(len(sent['sent']), len(seen['messages']))
             self.assertGreater(len(seen['messages']), 0)
@@ -378,11 +378,11 @@ class RequestTests(FdbCase):
             storage.save(self.state)
             with contextlib.redirect_stdout(io.StringIO()) as shown:
                 self.assertEqual(cli.main(['auto', '--limit', '2']), 0)
-        self.assertIn('Letters written:         2', shown.getvalue())
+        self.assertIn('Cartas escritas:             2', shown.getvalue())
         with contextlib.redirect_stdout(io.StringIO()) as shown:
-            os.environ['FDB_HOME'] = tempfile.mkdtemp(dir=self.folder.name)
+            os.environ['LMD_HOME'] = tempfile.mkdtemp(dir=self.folder.name)
             self.assertEqual(cli.main(['auto']), 1, 'before setup it explains itself')
-        self.assertIn('setup', shown.getvalue())
+        self.assertIn('configurar', shown.getvalue())
 
     def test_overdue_form_only_broker_never_queues_a_broken_reminder(self):
         self.person('california')
@@ -392,7 +392,7 @@ class RequestTests(FdbCase):
         sheet['due_at'] = clock.now() - 1
         with contextlib.redirect_stdout(io.StringIO()) as shown:
             commands.do_chase(self.state)
-        self.assertIn('placed on your forms page', shown.getvalue())
+        self.assertIn('colocado na sua página de formulários', shown.getvalue())
         self.assertIn('forms.html', shown.getvalue())
         self.assertEqual(self.state.get('mail', []), [])
         self.assertEqual(records.unsent(self.state), [])
@@ -400,7 +400,7 @@ class RequestTests(FdbCase):
         self.assertTrue(sheet.get('reminded'))
         page = Path(storage.home(), 'outbox', 'forms.html').read_text(encoding='utf-8')
         self.assertIn('Form Only Broker Inc', page)
-        self.assertIn('<small>reminder</small>', page)
+        self.assertIn('<small>lembrete</small>', page)
         self.assertEqual(tracker.chase(self.state), {'reminders': [], 'complaints': []}, 'no duplicate reminder or premature complaint before submitting')
         self.assertEqual(tracker.mark_sent(self.state, [sheet['ref']]), [sheet['ref']])
         self.assertEqual(sheet['state'], 'sent')
@@ -411,8 +411,8 @@ class RequestTests(FdbCase):
         self.assertEqual(chased['reminders'], [])
         self.assertEqual(len(chased['complaints']), 1)
         self.assertEqual(chased['complaints'][0]['ref'], sheet['ref'])
-        self.assertEqual(chased['complaints'][0]['why'], 'never answered, even after a reminder')
-        self.assertEqual(chased['complaints'][0]['regulator'], 'the California Privacy Protection Agency')
+        self.assertEqual(chased['complaints'][0]['why'], 'nunca respondeu, mesmo depois de um lembrete')
+        self.assertEqual(chased['complaints'][0]['regulator'], 'California Privacy Protection Agency')
         self.assertEqual(self.state.get('mail', []), [])
         # Without a governing law there is a form reminder, then no regulator complaint and still no broken email.
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'other')

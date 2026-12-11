@@ -1,347 +1,243 @@
-# f*ck_data_brokers.py
+# larga-meus-dados
 
-[![Tests](https://github.com/gary23w/f-ck_data_brokers/actions/workflows/tests.yml/badge.svg)](https://github.com/gary23w/f-ck_data_brokers/actions/workflows/tests.yml)
-[![Stars](https://img.shields.io/github/stars/gary23w/f-ck_data_brokers?style=flat)](https://github.com/gary23w/f-ck_data_brokers/stargazers)
-[![Forks](https://img.shields.io/github/forks/gary23w/f-ck_data_brokers?style=flat)](https://github.com/gary23w/f-ck_data_brokers/forks)
-[![License](https://img.shields.io/github/license/gary23w/f-ck_data_brokers)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/gary23w/f-ck_data_brokers)](https://github.com/gary23w/f-ck_data_brokers/commits/main)
+[![Testes](https://github.com/Igor-Capdeville/larga-meus-dados/actions/workflows/tests.yml/badge.svg)](https://github.com/Igor-Capdeville/larga-meus-dados/actions/workflows/tests.yml)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-[![Join the Agent Garrett Discord](https://img.shields.io/badge/Discord-Join%20Agent%20Garrett-5865F2?logo=discord&logoColor=white)](https://agent.garrettstimpson.ca/discord)
+> **Gratuito e de código aberto, para qualquer pessoa usar. Ao usar, você aceita a [política](policy.md):** você envia as cartas e é responsável por elas. Quem faz esta ferramenta não é responsável pelo uso que outras pessoas fazem dela.
 
-> **Free and open source, for anyone to use. By using it you accept the [policy](policy.md):** you send the letters and you are responsible for them. The people who make this tool are not responsible for how anyone uses it.
+**Faça os data brokers apagarem você, com base na LGPD.**
 
-I remove people's data from data brokers. It is one of my main part-time jobs, and it has been a wild ride.
+Serasa, Boa Vista, Quod, sites de "consulta de CPF", vendedores de mailing: empresas que você nunca autorizou juntam seu nome, CPF, endereço, telefone, parentes e histórico, e vendem tudo para quem pagar. A LGPD (Lei nº 13.709/2018) dá a você o direito de pedir a eliminação desses dados e de se opor ao uso deles. Esta ferramenta faz o trabalho chato:
 
-All I want to do is help people. In the world of AI, that has become next to impossible. From where I sit, data brokers have ramped up production almost 1000x since GPT-4 came out. Every scraper got smarter, every profile got fatter, and every "people search" site got a hundred cousins.
+1. Escreve para cada empresa uma requisição de titular **em português**, citando o art. 18 da LGPD, endereçada ao Encarregado (DPO).
+2. Envia pela sua própria caixa de e-mail gratuita, ou deixa tudo pronto para você enviar com um clique.
+3. Lê as respostas (em português ou inglês), diz qual é a desculpa e escreve a sua réplica.
+4. Cobra quem fica calado e, para quem recusa, diz como peticionar à ANPD e reclamar no consumidor.gov.br ou no Procon.
 
-Then it hit me: I do not have a trillion dollars. By my rough estimate that is what it would cost in compute to clean up everyone's data for them, properly and automatically. I cannot do it for everyone.
+Um arquivo Python. Nenhuma dependência. Roda no seu computador, e seus dados ficam no seu computador.
 
-I am fed up with what everyone is put through. So here is my response:
+Esta é a **edição brasileira** do projeto [f*ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers), de código aberto sob licença MIT. Tudo o que o original faz continua aqui; esta versão acrescenta a interface em português, cartas em português para empresas brasileiras, uma lista de empresas brasileiras e os canais oficiais do Brasil.
 
-**`f*ck_data_brokers.py`**
+## O que você precisa
 
-One Python file. No dependencies. Free. It runs on your computer, keeps your details on your computer, and makes data brokers delete you.
+- Python 3.8 ou mais novo. Confira com `python --version`. Se não tiver, baixe de graça em [python.org](https://www.python.org/downloads/).
+- Um e-mail. Um gratuito serve. (Melhor ainda: crie um só para isso.)
 
-## Star this repository
+Só isso. Sem conta, sem assinatura, sem IA obrigatória.
 
-Every star is one more person these companies have to answer. The more stars, the sooner they learn their lesson.
+## Como usar
 
-It costs you one click. It costs them a compliance department.
-
-## The platinum option: let Agent Garrett do it
-
-This tool is free and always will be. It is also work: nearly 900 companies, their excuses, their forms, their silence, and then next month they collect you again.
-
-[Agent Garrett](https://agent.garrettstimpson.ca/remove) is the service I built to do all of it for you. Set it and forget it (you can do it for free with this tool if you cannot afford the subscription!).
-
-**Persistence is guaranteed.** Agent Garrett does not get bored, does not get tired and does not take "use our form" for an answer. A broker can stall a person. It cannot outlast a machine that never stops asking, and that is how removal happens: not with one letter, but with the one that never stops coming.
-
-## Who these people are
-
-Data brokers are companies you have never heard of. They collect your name, your address, your phone number, your relatives and your habits, without asking. They sell all of it to anyone with a credit card. Then they write "we value your privacy" at the bottom of the page and expect you to keep a straight face.
-
-More than 700 of them signed a government registry admitting, in writing, that selling people is their business. That makes them very easy to find.
-
-## What this does to them
-
-1. Gets the list of registered data brokers. All 600 and more.
-2. Writes each one a real legal deletion and opt-out letter in your name, quoting the law where you live.
-3. Sends the letters from your own free mailbox, or hands them to you ready to send.
-4. Reads what they write back and tells you which excuse it is and what to answer.
-5. Chases the ones that go quiet and tells you where to file a complaint about the ones that refuse.
-
-The tool is rude about data brokers. The letters are not. They are firm, correct and legal, because the goal is to leave a broker with nothing to hide behind.
-
-## What you need
-
-- Python 3.8 or newer. Check with `python --version`. If you do not have it, get it free from [python.org](https://www.python.org/downloads/).
-- An email address. A free one is fine.
-
-That is all. No account, no subscription, no AI required.
-
-## Use it without AI
-
-Download the ZIP (the green **Code** button, then **Download ZIP**), unzip it, open a terminal in that folder, and run:
+Baixe o ZIP (botão verde **Code**, depois **Download ZIP**), descompacte, abra um terminal nessa pasta e rode:
 
 ```
-python fuck_data_brokers.py
+python larga_meus_dados.py
 ```
 
-You get a menu. Go down the list:
+Aparece um menu. Siga a ordem:
 
-1. **Set up or edit your details.** Enter your name and email and choose the jurisdiction for your request. You can also provide a second email, a city, town or village, a county or other region, and a country or territory.
-2. **Get the list of data brokers.**
-3. **Write the deletion letters.** It writes 20 at a time.
-4. **Send them.** See below.
-5. Come back when a broker answers, and pick **A broker answered. What now?** Paste the reply. It tells you what they are up to and writes your answer.
-6. Now and then, pick **Chase the quiet ones**. They will be quiet. They are counting on you giving up.
+1. **Configurar ou editar meus dados.** Nome completo, e-mail e onde você mora (Brasil é a opção 1). Cidade e estado são opcionais.
+2. **Ver as empresas por região.** Escolha "Brasil" para ver as empresas brasileiras da lista.
+3. **Preparar as cartas de exclusão.** Ela escreve 20 por vez, começando pelas empresas brasileiras.
+4. **Enviar as cartas.** Veja abaixo.
+5. Quando uma empresa responder, escolha **Uma empresa respondeu. E agora?** e cole a resposta.
+6. De vez em quando, escolha **Cobrar as caladas**. Elas vão ficar caladas. Contam com a sua desistência.
 
-In menu option 2, choose a geographic region to list its brokers, or select all brokers. Entries without recorded regional coverage have their own option.
+Cada item do menu também é um comando, com nome em português (o nome em inglês do projeto original continua valendo):
 
-Every menu item is also a command, if you prefer: `python fuck_data_brokers.py --help`.
+| Comando | O que faz |
+|---|---|
+| `configurar` | seus dados |
+| `empresas` | baixa a lista de empresas |
+| `buscar "serasa"` | procura uma empresa na lista |
+| `cartas` | escreve as cartas (`--match` para só algumas) |
+| `enviar` | envia pela sua caixa de e-mail |
+| `enviados todos` | registra que você enviou pela página de envio |
+| `resposta` | lê a resposta de uma empresa |
+| `cobrar` | lembretes e onde reclamar |
+| `formularios` | empresas que só aceitam formulário |
+| `semdoc REF` | o formulário exigiu documento: seguir sem ele |
+| `lista` | cada pedido em uma linha, com o protocolo da empresa |
+| `situacao` | como está tudo |
+| `mais` | passos oficiais gratuitos além dos data brokers |
+| `auto` | a rotina inteira; dá para agendar |
 
-`list` shows every request on one line: its reference, when it went, where it stands, the company, and the company's own number for it once a reply gives one. A follow-up or a complaint that quotes their number shows the request reached them. To share the list, `list --hide` leaves out the companies and their numbers.
+Veja todos com `python larga_meus_dados.py --help`.
 
-**Or install it** with pip, lists included:
+## As empresas brasileiras na lista
+
+O Brasil não tem um registro oficial de data brokers (os EUA têm, e é de lá que vem a maior parte da lista original). Por isso, a lista brasileira é feita à mão: cada endereço abaixo foi lido na página da própria empresa, com o link de evidência salvo em `src/larga_meus_dados/data/more_brokers.json`.
+
+| Empresa | O que é | Canal de pedido |
+|---|---|---|
+| Serasa Experian | birô de crédito | e-mail do Encarregado |
+| Equifax BoaVista | birô de crédito | e-mail do Encarregado |
+| Quod | birô de crédito | e-mail do Encarregado |
+| TransUnion Brasil | birô de crédito | e-mail do Encarregado |
+| SPC Brasil | birô de crédito | formulário (portal LGPD) |
+| BigDataCorp | dados de pessoas para empresas | e-mail do Encarregado |
+| Assertiva | localização de pessoas | e-mail do Encarregado |
+| Nova Vida TI | dados de pessoas para empresas | e-mail do Encarregado |
+| Procob | consultas para crédito e cobrança | e-mail do Encarregado |
+| Direct Data | dados de pessoas para empresas | e-mail do Encarregado |
+| Neoway | dados de pessoas para empresas | formulário (OneTrust) |
+| Data Mailing | venda de mailing | e-mail do Encarregado |
+| Ramper | prospecção comercial | e-mail do Encarregado |
+| Contatus | venda de mailing | formulário |
+| Konsulte | consulta de CPF | e-mail do Encarregado |
+| Consultagora | consulta de CPF | e-mail de suporte |
+| Consultaai | consulta de CPF | formulário de bloqueio |
+| BuscaPrime | consulta de CPF | e-mail de suporte |
+
+Para os **birôs de crédito**, a carta também pede o cancelamento do **Cadastro Positivo** (Lei nº 12.414/2011, art. 5º, I). Atenção: sair do Cadastro Positivo pode reduzir as ofertas de crédito que você recebe.
+
+**Conhece outra empresa?** Abra uma issue com o nome, o e-mail ou a página de privacidade, e um link mostrando que ela vende, aluga ou compartilha dados pessoais. Nada entra na lista por palpite.
+
+## Enviar as cartas, de graça
+
+**A página de envio (nenhuma configuração).** Depois de escrever as cartas, a ferramenta gera uma página `send.html`. Abra no navegador. Cada carta tem um botão que abre o seu e-mail com tudo preenchido, e outro que abre direto no Gmail. Clique em enviar. Próxima. Quando terminar, rode `python larga_meus_dados.py enviados todos` para o prazo começar a correr.
+
+**Deixar a ferramenta enviar.** Rode `python larga_meus_dados.py enviar`. Ela envia pela sua própria caixa e já conhece Gmail, Yahoo e iCloud. Ela pede uma *senha de app*, que você cria nas configurações de segurança da sua conta depois de ligar a verificação em duas etapas. A senha é usada uma vez e nunca é salva. (Outlook e Hotmail não aceitam senha de app; use a página de envio.)
+
+## Agendar
+
+Um comando faz tudo o que não precisa de decisão sua:
 
 ```
-pip install fuck-data-brokers
+python larga_meus_dados.py auto
 ```
 
-Then type `fuck-data-brokers` wherever this page says `python fuck_data_brokers.py`. Update with `pip install -U fuck-data-brokers`.
+Ele atualiza a lista, escreve as próximas 20 cartas, escreve lembretes para quem está atrasado e refaz a página de envio. Pode rodar quantas vezes quiser; nunca escreve duas vezes para a mesma empresa. Com `--send` ele também envia, usando a senha de app da variável `LMD_SMTP_PASS`. Com `--inbox` ele lê as respostas da sua caixa (só lê; nada é apagado nem marcado como lido).
 
-## Sending the letters, for free
-
-You do not need to pay for an email service. Pick whichever is easier.
-
-**The send page (no setup at all).** After writing letters, the tool gives you a page called `send.html`. Open it in your browser. Each letter has a button that opens it in your email, already addressed and written. Press send. Next. If the button does not open your email, the page also has copy buttons for the address, the subject and the letter. When you are done, run `python fuck_data_brokers.py sent all` so the clock starts.
-
-**Let the tool send them.** Run `python fuck_data_brokers.py send`. It sends through your own mailbox and knows the settings for Gmail, Outlook, Yahoo and iCloud. It asks for an *app password*, which you create in your email account's security settings after turning on two-step sign-in. The password is used once and never saved.
-
-A separate free address just for this is a good idea. Their replies stay out of your real inbox.
-
-## Put it on a schedule
-
-One command does everything that needs no decision from you:
+No Linux ou macOS, uma linha no crontab:
 
 ```
-python fuck_data_brokers.py auto
+0 9 * * 1  python3 /caminho/para/larga_meus_dados.py auto
 ```
 
-It refreshes the broker list, writes the next 20 letters, writes reminders for brokers that are late, and rebuilds your send page. Run it as often as you like; it never writes to the same broker twice. Add `--send` and it also sends, using the app password in the `FDB_SMTP_PASS` environment variable.
+No Windows, crie uma tarefa semanal no Agendador de Tarefas com o mesmo comando.
 
-Run it once a week and the whole list is covered in a few months without you thinking about it. On Linux or macOS, add a line to your crontab. On Windows, create a weekly task in Task Scheduler that runs the same command.
+## Quando a empresa diz "use nosso formulário"
 
-```
-0 9 * * 1  python3 /path/to/fuck_data_brokers.py auto
-```
+Rode `python larga_meus_dados.py formularios`. Você recebe uma página com o link do formulário de cada empresa e botões para copiar exatamente o que colar. Você preenche, resolve o CAPTCHA e envia. Depois avise: `python larga_meus_dados.py enviados req-1a2b3c4d`.
 
-It can read the replies too. `python fuck_data_brokers.py inbox`, or `auto --inbox`, signs in to your mailbox with the same app password, only looks, and acts only on mail from the broker's own domain that names your request. No app password? Paste each reply into `reply`.
+Antes de abrir um formulário, `python larga_meus_dados.py verform req-1a2b3c4d` lê o formulário e diz o que ele vai pedir: o que é obrigatório, o que dá para deixar em branco e se ele exige algo que sua carta não deu, como CPF, telefone, endereço ou documento.
 
-## When a broker says "use our form"
-
-Some will not act on an email. They want you on their web form, behind a CAPTCHA, because a company that scrapes the internet with bots would like to be sure you are not a bot.
-
-Run `python fuck_data_brokers.py forms`. You get a page with a link to each broker's own form and copy buttons for exactly what to paste. You fill it in, you do the CAPTCHA, you press submit. Then tell the tool: `python fuck_data_brokers.py sent req-1a2b3c4d`.
-
-Before you open one, `python fuck_data_brokers.py checkform req-1a2b3c4d` reads the form and tells you what it would take from you: what is required, what you can leave empty, and whether it insists on anything your letter never gave them, like a phone number, street address, birthday or ID. It reads the page only from the broker's own website or a known privacy form service (OneTrust, Google Forms and the like), with no cookies and nothing about you, and fills in nothing. When a reply says "use our form" and links to it, that link is the one kept.
-
-If a form demands a photo of your ID, close the tab. They sell personal data. They are not getting more of it from you.
-
-Then tell the tool, so the request does not die there:
+Se o formulário exigir foto do seu documento, feche a aba e rode:
 
 ```
-python fuck_data_brokers.py noid req-1a2b3c4d
+python larga_meus_dados.py semdoc req-1a2b3c4d
 ```
 
-The request carries on in writing without the form. See [What happens when I refuse to send ID?](#what-happens-when-i-refuse-to-send-id)
+O pedido continua por escrito, sem o formulário.
 
-## Use it with your AI
+## O que as desculpas significam
 
-The tool is also an MCP server, so an AI assistant that supports MCP can do the boring part for you. Add this to your AI app's MCP settings, with the real path to the file:
+| Eles dizem | Quer dizer | A ferramenta |
+|---|---|---|
+| "Seus dados foram excluídos" | Dizem que está feito | Encerra o pedido |
+| "Não localizamos registros" | Não têm nada sobre você | Encerra o pedido |
+| "Recebemos sua solicitação, protocolo..." | Um robô disse oi | Guarda o protocolo e deixa o prazo correr |
+| "Envie cópia do RG/CNH" | Quem vende dados quer mais dados | Escreve uma recusa |
+| "Informe seu CPF e data de nascimento" | Mais dados antes de apagar os dados | Escreve uma resposta pedindo o mínimo |
+| "Acesse nosso portal do titular" | Preferem um CAPTCHA a uma carta | Coloca na sua página de formulários |
+| "Mantemos com base na proteção ao crédito" | Recusaram | Responde uma vez, depois manda o aviso final |
+
+Uma empresa que recusa duas vezes recebe um aviso final com sete dias para agir. Depois disso, a ferramenta diz como peticionar à ANPD.
+
+## Perguntas
+
+### E o CPF? As empresas brasileiras sempre pedem.
+
+As cartas não levam CPF, data de nascimento, endereço nem documento: só nome, e-mail e, se você quiser, cidade e estado. É de propósito. Muitas empresas brasileiras localizam o cadastro pelo CPF e vão pedi-lo. A ferramenta reconhece esse pedido e escreve uma resposta pedindo que eles digam qual dado, um só, é estritamente necessário. Se você decidir informar o CPF a um birô que já tem o seu CPF, é uma escolha razoável; para um site de consulta que talvez nem tenha você, pense duas vezes.
+
+### Vou entregar meus dados a empresas que nunca ouviram falar de mim?
+
+Às vezes, sim. Um pedido de exclusão precisa dizer quem você é, senão a empresa não encontra você. A carta leva o mínimo e diz à empresa para usar os dados só para atender o pedido (a LGPD exige isso: art. 6º, I e III, finalidade e necessidade). Você escolhe para quem escrever:
+
+```
+python larga_meus_dados.py buscar "consulta"
+python larga_meus_dados.py cartas --match "Serasa"
+python larga_meus_dados.py pular "mailing"
+```
+
+### Isso me apaga de verdade?
+
+Faz o pedido direito, acompanha, cobra e escala. Se a empresa apagou mesmo, você precisa confiar na palavra dela, e a ferramenta diz isso: ela mostra "dizem que apagaram", não "apagado".
+
+### E as empresas de fora?
+
+A lista original tem mais de 700 data brokers registrados nos EUA. Eles recebem a carta em inglês, citando a LGPD (que vale para quem trata dados de pessoas no Brasil, art. 3º). A maioria provavelmente não tem dados de quem mora no Brasil; por isso as empresas brasileiras vêm primeiro.
+
+## Mais coisas que você pode fazer de graça
+
+O comando `mais` mostra, para quem mora no Brasil:
+
+- **Não Me Perturbe** ([naomeperturbe.com.br](https://www.naomeperturbe.com.br)): bloqueia telemarketing de operadoras e de bancos de consignado.
+- **Cadastro Positivo**: você pode pedir o cancelamento em cada birô.
+- **Registrato**, do Banco Central: mostra empréstimos, contas e chaves Pix no seu CPF, de graça com conta gov.br. É o jeito mais rápido de descobrir fraude.
+- **consumidor.gov.br** e **Procon**: para reclamar de quem ignorou ou recusou.
+
+## Usar com a sua IA
+
+A ferramenta também é um servidor MCP. Adicione isto às configurações de MCP do seu app de IA, com o caminho real do arquivo:
 
 ```json
 {
   "mcpServers": {
-    "fuck_data_brokers": {
+    "larga_meus_dados": {
       "command": "python",
-      "args": ["/path/to/fuck_data_brokers.py", "mcp"]
+      "args": ["/caminho/para/larga_meus_dados.py", "mcp"]
     }
   }
 }
 ```
 
-Then say: *"Use fuck_data_brokers to get me deleted from data brokers."*
+Depois diga: *"Use o larga_meus_dados para me tirar dos data brokers."* A IA é orientada a falar em português, a perguntar antes de enviar qualquer coisa, a nunca inventar seus dados, nunca enviar documento e nunca clicar em links das empresas.
 
-Your AI will ask who you are, fetch the broker list, write the letters, read the replies you give it, and write the answers. It is told to ask you before sending anything, never to invent your details, never to send an ID, and never to click a link from a broker.
+## Onde ficam seus dados
 
-If your AI has a browser, it can fill in a broker's form while you watch. You still do the CAPTCHA and press submit yourself.
+Em um arquivo, `state.json`, numa pasta `.larga_meus_dados` dentro da sua pasta pessoal. As cartas esperando envio ficam em `outbox`, ao lado. Nada é enviado a lugar nenhum além das empresas para quem você escreve. Apague a pasta e tudo some. Para guardar em outro lugar, defina a variável `LMD_HOME`.
 
-They used AI to build a file on you. Use AI to make them delete it.
+## Persona: ruído para os rastreadores
 
-## What the excuses mean
-
-| They say | It means | The tool does |
-|---|---|---|
-| "Your data has been deleted" | They say it is done | Closes the request |
-| "We found no records" | They hold nothing on you | Closes the request |
-| "We received your request" | A robot said hello | Keeps the clock running |
-| "Please send your ID" | A seller of personal data wants more personal data | Writes a refusal |
-| "Use our form" | They prefer a CAPTCHA to a letter | Puts it on your forms page |
-| "Click this link to confirm" | Maybe real, maybe not | Tells you to check where the link goes; never clicks it |
-| "We need more details" | Same trick, different wording | Writes a refusal |
-| "We cannot process this" | They refused and hoped you would go away | Writes one answer, then a final notice |
-
-A broker that refuses twice gets a final notice with seven days to act. After that, the tool tells you which privacy regulator takes complaints for your law and how to file. Regulators read those.
-
-## What it will never do
-
-- Send your street address, your birthday or your ID.
-- Click a link in a broker's email.
-- Get past a CAPTCHA for you.
-- Write to a broker twice with the same request.
-- Tell you that you are deleted when all it knows is that a letter was sent.
-
-## Where it works
-
-The letter quotes the law of the place you live. You pick it once, in setup.
-
-| You live in | The letter quotes | Who takes complaints |
-|---|---|---|
-| California | California Consumer Privacy Act | California Privacy Protection Agency |
-| Another US state | Your state's privacy law | Your state attorney general |
-| Canada, outside Quebec | PIPEDA | Office of the Privacy Commissioner of Canada |
-| Quebec | Law 25 | Commission d'accès à l'information |
-| European Union, Norway, Iceland or Liechtenstein | GDPR, Articles 17, 19 and 21 | Your national data protection authority |
-| United Kingdom | UK GDPR, Articles 17, 19 and 21 | Information Commission's Office (ICO) |
-| Brazil | LGPD, Article 18 | ANPD |
-| Australia | Privacy Act 1988, Australian Privacy Principles 7 and 11 | Office of the Australian Information Commissioner |
-| Switzerland | Federal Act on Data Protection, Articles 25, 30 and 32 | Federal Data Protection and Information Commissioner |
-| Mexico | LFPDPPP, Articles 7 and 24 | Secretaría Anticorrupción y Buen Gobierno |
-| South Africa | POPIA, sections 11 and 24 | Information Regulator |
-| Japan | Act on the Protection of Personal Information, Articles 27 and 35 | Personal Information Protection Commission |
-| Chile | Law 19.628, Articles 3, 4 and 12 | A civil court (Chile's data protection agency starts in October 2027) |
-| Argentina | Law 25,326, Articles 16 and 27 | Agencia de Acceso a la Información Pública |
-| Colombia | Law 1581 of 2012, Articles 8 and 15 | Superintendencia de Industria y Comercio |
-| Ecuador | Organic Law on Personal Data Protection, Articles 15 and 16 | Superintendencia de Protección de Datos Personales |
-| Peru | Law 29733 and its Regulation, Article 26.5 | Autoridad Nacional de Protección de Datos Personales |
-| Uruguay | Law 18,331, Articles 15 and 21 | Unidad Reguladora y de Control de Datos Personales |
-| Israel | Protection of Privacy Law, sections 13 and 17F | Privacy Protection Authority |
-| Anywhere else | The broker's own privacy policy | No route configured in this tool |
-
-**In the EU, UK or Brazil?** The broker list comes from US registries, because the US is where brokers are made to register. Your law still reaches them: the GDPR covers a company outside the EU that offers services to people in the EU or tracks what they do there (Article 3(2)), the UK GDPR does the same for people in the UK (Article 3(2)), and Brazil's law covers a company that processes the data of people in Brazil (Article 3). Add any broker from your own country with the `add` command.
-
-**In Australia?** Australian law has no general right to have your data deleted yet. The letter uses what the law does give you: Australian Privacy Principle 7.6 lets you tell a company to stop sending you direct marketing, to stop using or disclosing your details to help others market to you, and to name where it got them; it must do so free and within a reasonable period, which the regulator generally treats as 30 days. The letter also withdraws your consent, and asks the broker to destroy or de-identify what it no longer needs, which APP 11.2 requires. Most businesses with turnover of $3 million or less are outside the Privacy Act, but not one that trades in personal information without consent (section 6D(4)). A company outside Australia is covered only if it carries on business in Australia (section 5B), and many brokers on the US registries do not; for those the letter is a request, not a demand. Add any Australian broker with the `add` command.
-
-**In California?** Use the state's own free service too: [DROP](https://privacy.ca.gov/drop/). One request there reaches every broker registered in California, and they have to check it again at least every 45 days. This tool still covers brokers registered elsewhere, and it reads and answers what brokers write back.
-
-## Questions people ask
-
-### Am I handing my details to brokers who never heard of me?
-
-Sometimes, yes. That is the honest trade-off, and you should make it with your eyes open.
-
-A deletion request has to say who you are, or the broker cannot find you. Some of the companies on the list will hold nothing on you until your letter arrives. Here is what the tool does about it:
-
-- **What a letter includes:** your name and email address, plus any second email and location details you supplied. You can leave the locality, region and country or territory blank. No street address, no birthday, no phone number, no ID.
-- **Every letter tells the broker** not to use those details for anything except the request.
-- **You choose who gets a letter.** Look before you write, write to some, leave others out:
+Apagar é metade. A outra metade é alimentar os rastreadores com lixo. Escolha uma persona e um navegador no seu computador lê, por alguns minutos, os sites favoritos de uma pessoa inventada, num perfil separado (seu navegador de todo dia nunca é tocado):
 
 ```
-python fuck_data_brokers.py find "people"
-python fuck_data_brokers.py letters --match "people"
-python fuck_data_brokers.py skip "advertising"
+python larga_meus_dados.py persona
+python larga_meus_dados.py persona run tractor
 ```
 
-- **The law is on your side, up to a point.** In California, information a business collects to verify your request may be used only for that (Civil Code 1798.130(a)(7)). In the EU and UK, the general rule that data is used only for the purpose it was given for applies here too (GDPR and UK GDPR Article 5(1)(b)). Neither stops a dishonest company. Both give you something to complain about.
+Precisa do Chrome, Edge, Brave ou Chromium. Não clica, não digita, não faz login, e respeita o robots.txt de cada site. Não muda nenhum cadastro; é só ruído.
 
-If you want to be careful, start with the brokers most likely to have you, such as the people-search sites, and skip the rest.
+## Contribuir
 
-### What happens when I refuse to send ID?
+O que mais ajuda:
 
-The broker will try to treat that as the end of the matter. It is not.
+- **Uma empresa brasileira que falta na lista**, com evidência (veja acima).
+- **Respostas reais de empresas** que a ferramenta leu errado. Use `ensinar TIPO "algumas palavras"` e depois `compartilhar`, e publique o resultado numa issue (sem nenhum dado pessoal).
+- **Correções nas cartas**, citando o texto da lei.
 
-Run `noid` with the request's reference and the tool keeps going:
+Todo push e pull request roda os testes no Linux, Windows e macOS, incluindo uma checagem que impede vazar caminho de computador, e-mail real, telefone ou chave.
 
-1. It writes to the broker's privacy address, says you will not send an identity document, and asks them to verify you from what they already hold. At the very least it asks them to stop selling and sharing your data, which gives nothing away to the person asking.
-2. If they refuse again, they get a final notice with seven days to act.
-3. After that, the tool tells you which regulator takes complaints for your law and how to file.
-
-A broker that publishes no email address and whose only form demands ID has refused you by design. For those, the tool goes straight to step 3.
-
-One fair point for the brokers: a company with real doubts about who is asking may ask for something more to confirm it (in the EU and UK, GDPR and UK GDPR Article 12(6)). That is not the same as demanding a photo of your passport. In California, a business may not require a verified request at all for an opt-out of sale or sharing (11 CCR section 7026).
-
-### Does it actually get me deleted?
-
-It gets the request made properly, answered, chased and escalated. You have to take the broker's word for whether it really deleted you, and the tool says so: it reports "they say deleted", not "deleted".
-
-## Where your data lives
-
-In one file, `state.json`, in a folder called `.fuck_data_brokers` in your home directory. Letters waiting to be sent are in `outbox` beside it. Nothing is uploaded anywhere. Delete the folder and it is gone.
-
-To keep it somewhere else, set the `FDB_HOME` environment variable to a folder. One folder per person lets one copy of the tool look after a whole household: run it with each person's folder in turn, or give each person their own entry in your AI's MCP settings with `"env": {"FDB_HOME": "/path/to/their/folder"}`. The letters are written in that person's own name, so send them from that person's own mailbox.
-
-## The broker list
-
-The list comes from official public registries, where companies have to register as data brokers:
-
-- the [California Privacy Protection Agency](https://cppa.ca.gov/data_broker_registry/)
-- the [Oregon Division of Financial Regulation](https://dfr.oregon.gov/business/licensing/data-broker-registry)
-- the [Texas Secretary of State](https://texas-sos.appianportalsgov.com/data-broker-registry)
-
-Together that is more than 700 companies. You do not have to live in any of those states to write to them. A company registered in more than one place is written to once.
-
-A job in this repository checks California's registry every hour. When a new broker registers there, it is on the list within the hour, and the commit says who it was. Oregon and Texas do not allow programs to fetch their lists, so those are downloaded by hand from the official pages and added with `update-list --from`.
-
-The tool also fetches California's live registry when you ask for the list. A copy of everything, `brokers.json`, ships with the tool.
-
-**Know a broker that is on no registry?** Open an issue with its name, its privacy page or privacy email, and a link showing that it sells or shares personal information. Reviewed reports go into `more_brokers.json`. Nothing gets on the list because a program guessed.
-
-You can also add any broker for yourself:
-
-```
-python fuck_data_brokers.py add "Some Broker" privacy@somebroker.example
-```
-
-## Contributing
-
-Two kinds of help are worth the most:
-
-- **A place that is missing.** Adding a law is a few lines in one file: an entry in `PLACES`, the letter wording in `LAW_TEXT`, the complaint route in `REGULATOR`, and a test. Quote the law's own text and link to it. Wording from memory will not be merged.
-- **A registry that is missing.** If your country or state publishes a list of data brokers, open an issue with the link. If its website allows programs to fetch the file, it can be checked every hour.
-
-Know a broker that is on no registry? See [The broker list](#the-broker-list).
-
-This repository looks after itself:
-
-- **Every hour** it checks for newly registered brokers and commits them.
-- **Every push and pull request** runs the tests on Linux, Windows and macOS. The tests include a leak check, so a change that adds a path from someone's computer, a real email address, a phone number or a key cannot be merged.
-- **Every month** it opens an issue if a hand-kept registry list has gone stale.
-- **Every week** it checks whether the parts its jobs are built from have newer versions.
-
-## Tests
+## Testes
 
 ```
 python -m unittest
 ```
 
-They use made-up people and brokers. Nothing is sent and nothing is downloaded.
+Usam pessoas e empresas inventadas. Nada é enviado e nada é baixado.
 
-## License
+## Licença e créditos
 
-MIT. Take it, change it, share it. The broker list is a public record published by the State of California and is not covered by this license.
+MIT. Pegue, mude, compartilhe. Mantenha o arquivo [LICENSE](LICENSE), que leva o aviso de copyright do projeto original.
 
-From data brokers with love.
+Baseado no [f*ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) e seus colaboradores. As listas de data brokers dos EUA são registros públicos dos estados da Califórnia, Oregon e Texas e não estão cobertas por esta licença.
 
-## Policy
+## Política
 
-**By using this tool you accept the [policy](policy.md). Please read it.** In short:
+**Ao usar esta ferramenta você aceita a [política](policy.md). Leia.** Em resumo:
 
-- It is free, open source, and comes with no warranty or promise of any kind.
-- It is not legal advice.
-- You send the letters, in your own name, from your own mailbox. You alone are responsible for them.
-- The people who make this tool never see your details, your letters, your passwords or the replies you get.
-- The people who make this tool are not responsible for how anyone uses it.
-
-The policy covers every version since the first release on 26 November 2026, and every version after it.
-
-## F*ck with Data Brokers
-
-Deleting is one half. The other half is feeding them garbage.
-
-Pick a persona, and a browser on your computer quietly reads that made-up person's favourite sites for a few minutes. The trackers on those pages file your connection under the wrong hobbies. Tonight you collect vintage tractors.
-
-```
-python fuck_data_brokers.py persona
-python fuck_data_brokers.py persona run tractor
-```
-
-- **Five personas come with it:** Weekend Angler, Sourdough Zealot, Backyard Astronomer, Vintage Tractor Collector, Devoted Birdwatcher.
-- **Make your own.** `persona template` prints one to fill in, `persona add myfile.json` takes it in. A persona is a name and a list of pages, nothing else. Good ones are welcome as pull requests.
-- **Let it pile up.** Once is a blip. Put `persona run tractor` on a schedule; `persona status` shows what you have worn.
-- **It needs** Chrome, Edge, Brave or Chromium. It uses a separate browser profile of its own, so your everyday browser, cookies and logins are never touched.
-- **It never** clicks, types, signs in or downloads, and it leaves alone any site whose robots file refuses automated visits.
-
-It is not a perfect answer. It cannot change a record a broker holds under your name, and nobody can measure how much it muddies the rest. Ads and prices on your connection may start to follow the persona, so pick a harmless one. The letters delete. This is noise.
-
-[![f-ck_data_brokers MCP server](https://glama.ai/mcp/servers/gary23w/f-ck_data_brokers/badges/score.svg)](https://glama.ai/mcp/servers/gary23w/f-ck_data_brokers)
+- É gratuita, de código aberto, e vem sem garantia de nenhum tipo.
+- Não é aconselhamento jurídico.
+- Você envia as cartas, em seu nome, da sua caixa de e-mail. Só você é responsável por elas.
+- Quem faz esta ferramenta nunca vê seus dados, suas cartas, suas senhas ou as respostas que você recebe.

@@ -1,19 +1,19 @@
-# Packaging. The tool lives in src/fuck_data_brokers, with its lists in src/fuck_data_brokers/data.
-# From a download of the repository, `python fuck_data_brokers.py` runs it without any of this.
+# Empacotamento. A ferramenta mora em src/larga_meus_dados, com as listas em src/larga_meus_dados/data.
+# Baixando o repositório, `python larga_meus_dados.py` roda sem nada disto. Distribuída só pelo GitHub (não está no PyPI).
 
 [build-system]
 requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "fuck-data-brokers"
-description = "Make data brokers delete you: legal deletion letters, form help, reply reading and chasing. No dependencies."
+name = "larga-meus-dados"
+description = "Faça os data brokers apagarem você: cartas com base na LGPD, ajuda com formulários, leitura das respostas e cobrança. Sem dependências."
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "The fuck_data_brokers contributors" }]
+authors = [{ name = "Igor Capdeville" }, { name = "The fuck_data_brokers contributors (original project)" }]
 requires-python = ">=3.8"
 dependencies = []
-keywords = ["privacy", "data brokers", "opt-out", "deletion request", "ccpa", "gdpr", "mcp"]
+keywords = ["privacidade", "lgpd", "data brokers", "brasil", "exclusão de dados", "privacy", "mcp"]
 classifiers = [
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
@@ -24,18 +24,18 @@ classifiers = [
 dynamic = ["version", "readme"]
 
 [project.scripts]
-fuck-data-brokers = "fuck_data_brokers.cli:main"
+larga-meus-dados = "larga_meus_dados.cli:main"
 
 [project.urls]
-Source = "https://github.com/gary23w/f-ck_data_brokers"
-Issues = "https://github.com/gary23w/f-ck_data_brokers/issues"
-Policy = "https://github.com/gary23w/f-ck_data_brokers/blob/main/policy.md"
+Source = "https://github.com/Igor-Capdeville/larga-meus-dados"
+Issues = "https://github.com/Igor-Capdeville/larga-meus-dados/issues"
+Policy = "https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/policy.md"
 
 [tool.hatch.version]
-path = "src/fuck_data_brokers/__init__.py"
+path = "src/larga_meus_dados/__init__.py"
 pattern = "^VERSION = '(?P<version>[^']+)'"
 
-# The README's own links (LICENSE, policy.md) point at the repository on PyPI, where relative links lead nowhere.
+# Os links do README (LICENSE, policy.md) apontam para o repositório quando o pacote é publicado fora dele.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 
@@ -44,11 +44,11 @@ path = "README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#)([^)]+)\)'
-replacement = '](https://github.com/gary23w/f-ck_data_brokers/blob/main/\1)'
+replacement = '](https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/\1)'
 
-# The source archive carries the launcher and the tests, so packagers (Homebrew, conda-forge) can run and check it.
+# O arquivo de código-fonte leva o iniciador e os testes, para quem empacota poder rodar e conferir.
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "tests", "fuck_data_brokers.py", "README.md", "LICENSE", "policy.md"]
+only-include = ["src", "tests", "larga_meus_dados.py", "README.md", "LICENSE", "policy.md"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fuck_data_brokers"]
+packages = ["src/larga_meus_dados"]

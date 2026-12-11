@@ -8,7 +8,7 @@ import os
 import re
 from unittest import mock
 
-from fuck_data_brokers import clock, commands, errors, inbound, person, tracker
+from larga_meus_dados import clock, commands, errors, inbound, person, tracker
 
 from .support import FdbCase
 
@@ -113,11 +113,11 @@ class InboxTests(FdbCase):
                     return imap_heads(self.open, number)
                 return 'OK', [(b'x', self.open[number]), b')']
 
-        with mock.patch.dict(os.environ, {'FDB_IMAP_HOST': 'imap.example.com'}):
-            os.environ.pop('FDB_IMAP_FOLDERS', None)
+        with mock.patch.dict(os.environ, {'LMD_IMAP_HOST': 'imap.example.com'}):
+            os.environ.pop('LMD_IMAP_FOLDERS', None)
             self.assertEqual(inbound.inbox(self.state, 'app-password-for-test', Mailbox), [], 'unset, only INBOX is read')
             self.assertEqual(selected, [('INBOX', True)])
-            os.environ['FDB_IMAP_FOLDERS'] = 'INBOX, Brokers ,Missing,Données,Broker Replies'
+            os.environ['LMD_IMAP_FOLDERS'] = 'INBOX, Brokers ,Missing,Données,Broker Replies'
             missing = []
             self.assertEqual([item['kind'] for item in inbound.inbox(self.state, 'app-password-for-test', Mailbox, missing=missing)], ['done'])
             self.assertEqual(request['state'], 'done')
@@ -130,7 +130,7 @@ class InboxTests(FdbCase):
         broker = self.state['brokers'][request['broker']]
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', 'california', alias_domain='optout.example.net')
         alias = person.for_broker(self.state['profile'], broker)['email']
-        # Your Bcc copy, filed by a rule in a folder FDB_IMAP_FOLDERS names, quotes the letter: read as theirs it would answer it.
+        # Your Bcc copy, filed by a rule in a folder LMD_IMAP_FOLDERS names, quotes the letter: read as theirs it would answer it.
         copy = {b'1': self.raw_mail(alias, request['subject'], request['body'], '<copy@optout.example.net>')}
         folders = {'INBOX': {}, 'Requests': copy}
 
@@ -159,7 +159,7 @@ class InboxTests(FdbCase):
                     return imap_heads(self.open, number)
                 return 'OK', [(b'x', self.open[number]), b')']
 
-        with mock.patch.dict(os.environ, {'FDB_IMAP_HOST': 'imap.example.com', 'FDB_IMAP_FOLDERS': 'INBOX,Requests'}):
+        with mock.patch.dict(os.environ, {'LMD_IMAP_HOST': 'imap.example.com', 'LMD_IMAP_FOLDERS': 'INBOX,Requests'}):
             self.assertEqual(inbound.inbox(self.state, 'app-password-for-test', Mailbox), [])
         self.assertEqual(request['state'], 'sent')
 
@@ -176,10 +176,10 @@ class InboxTests(FdbCase):
             return []
 
         out = io.StringIO()
-        with mock.patch.object(inbound, 'inbox', found_nothing), mock.patch.dict(os.environ, {'FDB_SMTP_PASS': 'app-password-for-test', 'FDB_IMAP_HOST': 'imap.example.com'}), \
+        with mock.patch.object(inbound, 'inbox', found_nothing), mock.patch.dict(os.environ, {'LMD_SMTP_PASS': 'app-password-for-test', 'LMD_IMAP_HOST': 'imap.example.com'}), \
                 contextlib.redirect_stdout(out):
             commands.do_inbox(self.state)
-        self.assertIn('No new replies.', out.getvalue())
+        self.assertIn('Nenhuma resposta nova.', out.getvalue())
         self.assertIn(inbound.MISSING_FOLDERS + 'Brokres', out.getvalue())
 
     def test_replies_are_read_from_the_persons_own_mailbox_without_changing_it(self):
@@ -196,7 +196,7 @@ class InboxTests(FdbCase):
         with self.assertRaises(errors.Oops, msg='a provider it does not know is said so, not guessed'):
             inbound.inbox(self.state, 'app-password-for-test', Mailbox)
         self.assertEqual(calls, [])
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.com'
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.com'
         with self.assertRaises(errors.Oops):
             inbound.inbox(self.state, 'wrong', Mailbox)
         found = inbound.inbox(self.state, 'app-password-for-test', Mailbox)
@@ -290,8 +290,8 @@ class InboxTests(FdbCase):
                 fetched.append(number)
                 return imap_heads(box, number, arrived) if what.startswith('(INTERNALDATE') else ('OK', [(b'x', box[number]), b')'])
 
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.com'
-        self.addCleanup(os.environ.pop, 'FDB_IMAP_HOST', None)
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.com'
+        self.addCleanup(os.environ.pop, 'LMD_IMAP_HOST', None)
         shared = mock.patch.object(inbound, 'SHARED_MAIL', inbound.SHARED_MAIL | {'freemail.example.com'})
         shared.start()
         self.addCleanup(shared.stop)
@@ -318,7 +318,7 @@ class InboxTests(FdbCase):
             b'2': self.raw_mail('privacy@' + domain, 'Re: ' + request['subject'], 'Your information has been deleted.', '   ', headers={'Date': 'Mon, 30 Nov 2026 10:05:00 +0000'}),
         }
         Mailbox, _ = self.imap_server({ref: box})
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.com'
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.com'
         found = inbound.inbox(self.state, 'app-password-for-test', Mailbox)
         self.assertEqual([item['kind'] for item in found], ['received', 'done'])
         self.assertEqual(request['state'], 'done')
@@ -345,7 +345,7 @@ class InboxTests(FdbCase):
                     raise TimeoutError('timed out')
                 return super().fetch(number, what)
 
-        os.environ['FDB_IMAP_HOST'], os.environ['FDB_SMTP_HOST'] = 'imap.example.com', 'mail.example.com'
+        os.environ['LMD_IMAP_HOST'], os.environ['LMD_SMTP_HOST'] = 'imap.example.com', 'mail.example.com'
         with self.assertRaises(TimeoutError):
             inbound.inbox(self.state, 'app-password-for-test', Drops)
         self.assertEqual(request['answers'], ['wants_id'], 'the first message was read and answered')
@@ -384,11 +384,11 @@ class InboxTests(FdbCase):
                 b'3': self.raw_mail(None, 'Re: ' + emailed['subject'], 'Your information has been deleted.', '<no-from-mail@example.com>'),
             },
         })
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.com'
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.com'
         found = inbound.inbox(self.state, 'app-password-for-test', Mailbox)
         self.assertEqual([item['kind'] for item in found], ['stranger', 'stranger', 'stranger'])
         self.assertEqual((sheet['state'], emailed['state']), ('sent', 'sent'))
-        self.assertIn('an unknown address', found[0]['meaning'])
+        self.assertIn('um endereço desconhecido', found[0]['meaning'])
 
     def test_a_sender_that_only_looks_like_the_broker_changes_nothing(self):
         """The broker's address written into the name in front of <...>, or a domain that only starts like theirs, is
@@ -400,7 +400,7 @@ class InboxTests(FdbCase):
             b'1': self.raw_mail('"' + broker['email'] + '" <thief@collector.example.net>', 'Re: ' + request['subject'], 'We have deleted your personal information.', '<name@x.example>'),
             b'2': self.raw_mail('privacy@' + domain + '_x.collector.example.net', 'Re: ' + request['subject'], 'We have deleted your personal information.', '<alike@x.example>'),
             b'3': self.raw_mail('Their Privacy Team <PRIVACY@' + domain.upper() + '>', 'Re: ' + request['subject'], 'We have deleted your personal information.', '<real@x.example>')}})
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.com'
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.com'
         found = inbound.inbox(self.state, 'app-password-for-test', Mailbox)
         self.assertEqual([item['kind'] for item in found], ['stranger', 'stranger', 'done'], 'only the broker\'s own address, inside <...>, is the broker')
         self.assertIn('thief@collector.example.net', found[0]['meaning'], 'the person is told who really wrote')
@@ -415,7 +415,7 @@ class InboxTests(FdbCase):
         for n in range(1, 6):  # no website, so no form: a believed bounce closes the request
             self.state['brokers']['b-' + str(n)] = {'name': 'Broker ' + str(n), 'email': 'privacy@broker' + str(n) + '.example.com', 'website': ''}
         made = {r['broker']: r for r in tracker.prepare(self.state, 10)}
-        os.environ['FDB_SMTP_HOST'] = 'mail.example.org'
+        os.environ['LMD_SMTP_HOST'] = 'mail.example.org'
         seen, server, no_wait = self.mail_server()
         with server, no_wait:
             tracker.send_all(self.state, 10, 'app-password-for-test')
@@ -438,21 +438,21 @@ class InboxTests(FdbCase):
             b'3': bounce('Mail Delivery System <mailer-daemon@relay.elsewhere.example>', 'b-2', carries_id=True),  # someone else's server, with the ID
             b'4': bounce('Mail Delivery Subsystem <mailer-daemon@mx.example.org>', 'b-3'),  # your own provider's server
             b'5': bounce('postmaster@mx.broker4.example.com', 'b-4')}})  # the broker's own mail server
-        os.environ['FDB_IMAP_HOST'] = 'imap.example.org'
+        os.environ['LMD_IMAP_HOST'] = 'imap.example.org'
         found = inbound.inbox(self.state, 'app-password-for-test', Mailbox)
         self.assertEqual([(item['ref'], item['kind']) for item in found], [(made['b-1']['ref'], 'unconfirmed'), (made['b-5']['ref'], 'unreadable'), (made['b-2']['ref'], 'bounced'),
                                                                           (made['b-3']['ref'], 'bounced'), (made['b-4']['ref'], 'bounced')])
         self.assertEqual((made['b-1']['state'], made['b-5']['state']), ('sent', 'sent'), 'the stranger\'s bounce and the mail that could not be read changed nothing')
         self.assertEqual(found[0]['reads_as'], 'bounced')
         self.assertIn('collector.example.net', found[0]['meaning'], 'the person is told who really wrote')
-        self.assertIn('reply', found[1]['meaning'], 'and how to hand over what could not be read')
+        self.assertIn('resposta', found[1]['meaning'], 'and how to hand over what could not be read')
         self.assertEqual(inbound.inbox(self.state, 'app-password-for-test', Mailbox), [], 'none of it is read twice')
 
     def test_a_mailbox_that_cannot_be_read_never_stops_the_scheduled_run(self):
         self.sent_request('california')
         with mock.patch.object(inbound, 'inbox', mock.Mock(side_effect=LookupError('unknown encoding: x-no-such-charset'))):
             done = tracker.routine(self.state, 1, read=True)
-        self.assertTrue(any(note.startswith('Your mailbox was not read') for note in done['notes']), done['notes'])
+        self.assertTrue(any(note.startswith('Sua caixa de e-mail não foi lida') for note in done['notes']), done['notes'])
         self.assertIn('send_page', done, 'the rest of the run still happened')
 
     def test_the_reading_server_stays_with_the_sending_servers_company(self):
@@ -461,5 +461,5 @@ class InboxTests(FdbCase):
         self.assertEqual(inbound.imap_host({'email': 'avery@gmail.com'}), 'imap.gmail.com')
         for sending, reading in (('smtp.gmail.com', 'imap.gmail.com'), ('smtp.mail.yahoo.com', 'imap.mail.yahoo.com'), ('smtp.mail.me.com', 'imap.mail.me.com'),
                                  ('mail.example.org', 'mail.example.org'), ('mail.smtp2go.com', 'mail.smtp2go.com'), ('smtp.smtpmail.example', 'imap.smtpmail.example')):
-            os.environ['FDB_SMTP_HOST'] = sending
+            os.environ['LMD_SMTP_HOST'] = sending
             self.assertEqual(inbound.imap_host({'email': 'avery@example.org'}), reading, sending)

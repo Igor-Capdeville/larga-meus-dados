@@ -23,14 +23,14 @@ class RepositoryTests(FdbCase):
     def test_nothing_personal_or_secret_is_in_the_repository(self):
         """Runs on every push. It knows nobody's name: it looks for the shapes that leaks take."""
         root, names = self.repository_files()
-        self.assertIn('fuck_data_brokers.py', names)
-        local_only = [name for name in names if name.split('/')[0] in ('outbox', '.fuck_data_brokers') or name.endswith(('state.json', '.eml', 'send.html', 'forms.html', 'update.txt', 'message.txt'))]
+        self.assertIn('larga_meus_dados.py', names)
+        local_only = [name for name in names if name.split('/')[0] in ('outbox', '.larga_meus_dados') or name.endswith(('state.json', '.eml', 'send.html', 'forms.html', 'update.txt', 'message.txt'))]
         self.assertEqual(local_only, [], 'files that hold a real person\'s details are never committed')
         shapes = {
             'a path on someone\'s computer': r'[A-Za-z]:\\{1,2}Users\\{1,2}[^\\\s<]|/(?:home|Users)/(?!runner/)[a-z][a-z0-9_.-]+/|\bOneDrive\b|\bAppData\b',
             'a private network address': r'\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
             'a key or token': r'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{24,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----',
-            'a saved password': r'(?i)\b(?:FDB_SMTP_PASS|password|passwd|secret|api[_-]?key)\b\s*[:=]\s*["\'][^"\'\s]{8,}["\']',
+            'a saved password': r'(?i)\b(?:LMD_SMTP_PASS|password|passwd|secret|api[_-]?key)\b\s*[:=]\s*["\'][^"\'\s]{8,}["\']',
         }
         allowed_mail = re.compile(r'@(?:[a-z0-9-]+\.)*example(?:\.(?:com|org|net))?$|@users\.noreply\.github\.com$')
         known_mail = {'cai.communications@cai.gouv.qc.ca', 'oaicintake@oaic.gov.au', 'ppa@justice.gov.il', 'contactenos@sic.gov.co','someone@gmail.com', 'avery@gmail.com', 'avery@hotmail.com'}
@@ -44,7 +44,7 @@ class RepositoryTests(FdbCase):
             for what, shape in shapes.items():
                 for hit in re.finditer(shape, text):
                     found.append(name + ': ' + what + ': ' + hit.group(0)[:40])
-            if name in ('src/fuck_data_brokers/data/' + list_name for list_name in ('brokers.json', 'more_brokers.json', 'platforms.json')):
+            if name in ('src/larga_meus_dados/data/' + list_name for list_name in ('brokers.json', 'more_brokers.json', 'platforms.json')):
                 continue  # the companies' own published privacy contacts
             for address in set(re.findall(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text)):
                 if not allowed_mail.search(address.lower()) and address.lower() not in known_mail:

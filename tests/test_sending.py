@@ -9,7 +9,7 @@ import urllib.parse
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import commands, errors, laws, menu, outbound, pages, person, prompts, roster, storage, templates, tracker
+from larga_meus_dados import commands, errors, laws, menu, outbound, pages, person, prompts, roster, storage, templates, tracker
 
 from .support import FdbCase, REGISTRY
 
@@ -69,7 +69,7 @@ class SendingTests(FdbCase):
         self.assertNotIn('<script>alert(1)', page)
         self.assertIn('href="mailto:privacy%40broker.example.com?subject=', page)
         self.assertIn('https://mail.google.com/mail/?view=cm', page)
-        self.assertIn('Copy letter', page)
+        self.assertIn('Copiar carta', page)
         self.assertIn('background:#fff;color:#000', page, 'readable in a dark-themed browser too')
 
     def test_free_mailboxes_are_recognised_and_sending_without_a_known_server_explains_itself(self):
@@ -80,7 +80,7 @@ class SendingTests(FdbCase):
         with self.assertRaises(errors.Oops) as caught:
             tracker.send_all(self.state)
         self.assertIn('example.com', str(caught.exception), 'says which address it has no server for (issue #44)')
-        self.assertIn('FDB_SMTP_HOST', str(caught.exception))
+        self.assertIn('LMD_SMTP_HOST', str(caught.exception))
         self.assertNotIn('paste it when asked', str(caught.exception), 'never tells someone who just ran "send" to run "send"')
 
     def test_send_asks_for_the_server_of_a_provider_it_does_not_know(self):
@@ -103,7 +103,7 @@ class SendingTests(FdbCase):
                 self.assertEqual(len(seen['messages']), 1)
             else:
                 self.assertEqual(len(asked), 1, 'no server, so no password is asked for')
-                self.assertIn('send page', shown.getvalue())
+                self.assertIn('página de envio', shown.getvalue())
 
     def test_an_outlook_mailbox_is_never_asked_for_a_password_it_will_refuse(self):
         """Issue 52: Outlook.com, Hotmail and Live take only Microsoft's own sign-in, so every app password was refused
@@ -121,22 +121,22 @@ class SendingTests(FdbCase):
                 commands.attempt(lambda: commands.do_inbox(self.state))
             self.assertEqual(len(asked), 1 if typed else 0, 'a server it does not know is asked for, a password never is')
             self.assertIsNone(seen['host'], 'nothing connects')
-            self.assertEqual(shown.getvalue().count("Microsoft's own sign-in"), 2, 'sending and reading both say why')
-            self.assertIn('send page', shown.getvalue())
+            self.assertEqual(shown.getvalue().count('login da própria Microsoft'), 2, 'sending and reading both say why')
+            self.assertIn('página de envio', shown.getvalue())
         seen, server, no_wait = self.mail_server()
-        with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'smtp-mail.outlook.com'}), self.assertRaises(errors.Oops):
+        with server, no_wait, mock.patch.dict(os.environ, {'LMD_SMTP_HOST': 'smtp-mail.outlook.com'}), self.assertRaises(errors.Oops):
             tracker.send_all(self.state, 1, 'app-password-for-test')  # nor for an assistant or a schedule that has a password set
         self.assertIsNone(seen['host'])
-        self.assertIn('does nothing', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'), 'the send page says what to do when the mail app button fails')
+        self.assertIn('não fizer nada', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'), 'the send page says what to do when the mail app button fails')
 
     def test_port_465_is_encrypted_from_the_first_byte(self):
-        """Self-hosted mail often takes letters only on 465 (implicit TLS, SMTPS); FDB_SMTP_SSL=1 asks for it on any other port."""
+        """Self-hosted mail often takes letters only on 465 (implicit TLS, SMTPS); LMD_SMTP_SSL=1 asks for it on any other port."""
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
         roster.import_registry(self.state, REGISTRY)
         tracker.prepare(self.state, 2)
-        for settings, port in (({'FDB_SMTP_PORT': '465'}, 465), ({'FDB_SMTP_PORT': '2465', 'FDB_SMTP_SSL': '1'}, 2465)):
+        for settings, port in (({'LMD_SMTP_PORT': '465'}, 465), ({'LMD_SMTP_PORT': '2465', 'LMD_SMTP_SSL': '1'}, 2465)):
             seen, server, no_wait = self.mail_server()
-            with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'mail.example.org', **settings}):
+            with server, no_wait, mock.patch.dict(os.environ, {'LMD_SMTP_HOST': 'mail.example.org', **settings}):
                 tracker.send_all(self.state, 1, 'app-password-for-test')
             self.assertEqual(seen['host'], ('mail.example.org', port))
             self.assertTrue(seen['implicit'])
@@ -177,7 +177,7 @@ class SendingTests(FdbCase):
         seen, server, no_wait = self.mail_server(fail_after=2)
         with server, no_wait, self.assertRaises(errors.Oops) as caught:
             tracker.send_all(self.state, 20, 'x')
-        self.assertIn('2 sent and recorded', str(caught.exception))
+        self.assertIn('2 enviados e registrados', str(caught.exception))
         states = sorted(r['state'] for r in storage.load()['requests'].values())
         self.assertEqual(states, ['draft'] * 3 + ['sent'] * 2, 'the two that went are saved as sent')
         again, server, no_wait = self.mail_server()
@@ -195,7 +195,7 @@ class SendingTests(FdbCase):
         with server, no_wait:
             done = tracker.send_all(self.state, 20, 'x')
         self.assertEqual(len(seen['messages']), 3, 'one refused address never holds up the others')
-        self.assertIn(made[1]['ref'] + ' (bounced: ' + dead + ' does not exist)', done)
+        self.assertIn(made[1]['ref'] + ' (bounced: ' + dead + ' não existe)', done)
         self.assertIn(self.state['requests'][made[1]['ref']]['state'], ('form', 'bounced'), 'handled like a bounce reply')
         with server, no_wait:
             self.assertEqual(tracker.send_all(self.state, 20, 'x'), [], 'and never tried again')
@@ -213,7 +213,7 @@ class SendingTests(FdbCase):
         self.assertEqual((paste, 'body=Short%20letter.' in link), (False, True))
         self.person('canada_other')
         tracker.prepare(self.state, 1)
-        self.assertIn('too long for some mail apps', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'))
+        self.assertIn('longa demais para alguns apps de e-mail', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'))
 
 
 class BrokerAddressTests(FdbCase):
@@ -232,7 +232,7 @@ class BrokerAddressTests(FdbCase):
             self.assertIn('From: ' + sender, Path(request['draft']).read_text(encoding='utf-8'))
         self.assertEqual(len(set(froms.values())), 2, 'no two brokers share an address')
         seen, server, no_wait = self.mail_server()
-        with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'smtp.example.net'}):
+        with server, no_wait, mock.patch.dict(os.environ, {'LMD_SMTP_HOST': 'smtp.example.net'}):
             tracker.send_all(self.state, 2, 'app-password-for-test')
         self.assertEqual(seen['login'][0], 'avery@example.com', 'you sign in as yourself')
         self.assertEqual(sorted(m['From'] for m in seen['messages']), sorted(froms.values()))
@@ -269,7 +269,7 @@ class BrokerAddressTests(FdbCase):
             def login(self, user, password): pass
             def send_message(self, message): return {dead: (550, b'no such user')}  # Bcc accepted, broker refused
 
-        with mock.patch.object(smtplib, 'SMTP', Server), mock.patch.object(time, 'sleep', lambda s: None), mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'smtp.example.net'}):
+        with mock.patch.object(smtplib, 'SMTP', Server), mock.patch.object(time, 'sleep', lambda s: None), mock.patch.dict(os.environ, {'LMD_SMTP_HOST': 'smtp.example.net'}):
             done = tracker.send_all(self.state, 1, 'pw')
         self.assertIn('bounced', done[0])
         self.assertNotEqual(self.state['requests'][request['ref']]['state'], 'sent')
