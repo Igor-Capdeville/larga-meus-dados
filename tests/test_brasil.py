@@ -19,7 +19,7 @@ class BrasilTests(FdbCase):
         self.assertEqual(list(laws.PLACES)[0], 'brazil')
 
     def test_a_brazilian_company_gets_the_letter_in_portuguese_under_the_lgpd(self):
-        broker = {'name': 'Empresa Exemplo', 'email': 'dpo@empresa.example.com.br', 'only': ['brazil']}
+        broker = {'name': 'Empresa Exemplo', 'email': 'dpo@empresa.example', 'only': ['brazil']}
         subject, body = templates.first_letter(self.state['profile'], broker, 'lgpd', 'req-00000000')
         self.assertIn('art. 18', subject)
         self.assertIn('Lei nº 13.709/2018', body)
@@ -34,13 +34,13 @@ class BrasilTests(FdbCase):
         self.assertNotIn('Encarregado', body)
 
     def test_credit_bureaus_are_also_asked_to_cancel_the_cadastro_positivo(self):
-        bureau = {'name': 'Birô Exemplo', 'email': 'dpo@biro.example.com.br', 'only': ['brazil'], 'positivo': True}
-        other = {'name': 'Outra Exemplo', 'email': 'dpo@outra.example.com.br', 'only': ['brazil']}
+        bureau = {'name': 'Birô Exemplo', 'email': 'dpo@biro.example', 'only': ['brazil'], 'positivo': True}
+        other = {'name': 'Outra Exemplo', 'email': 'dpo@outra.example', 'only': ['brazil']}
         self.assertIn('Lei nº 12.414/2011', templates.first_letter(self.state['profile'], bureau, 'lgpd', 'req-00000000')[1])
         self.assertNotIn('Lei nº 12.414/2011', templates.first_letter(self.state['profile'], other, 'lgpd', 'req-00000000')[1])
 
     def test_answers_and_the_final_notice_are_in_portuguese_too(self):
-        broker = {'name': 'Empresa Exemplo', 'email': 'dpo@empresa.example.com.br', 'only': ['brazil']}
+        broker = {'name': 'Empresa Exemplo', 'email': 'dpo@empresa.example', 'only': ['brazil']}
         request = {'ref': 'req-00000000', 'subject': 'Assunto', 'sent_at': 1, 'state': 'sent'}
         for kind in templates.ANSWERS:
             self.assertIn('Escrevo sobre a minha requisição', templates.answer_letter(self.state['profile'], broker, 'lgpd', request, kind)[1])
@@ -71,7 +71,7 @@ class BrasilTests(FdbCase):
         self.assertGreaterEqual(len(brazilian), 15)
         self.assertTrue(any(broker.get('positivo') for broker in brazilian))
         self.state['brokers'] = {'zz-abroad': {'name': 'AAA Abroad', 'email': 'privacy@abroad.example.com'},
-                                 'more-br': {'name': 'ZZZ Brasil', 'email': 'dpo@zzz.example.com.br', 'only': ['brazil']}}
+                                 'more-br': {'name': 'ZZZ Brasil', 'email': 'dpo@zzz.example', 'only': ['brazil']}}
         made = tracker.prepare(self.state, 1)
         self.assertEqual(made[0]['broker'], 'more-br')
         self.assertIn('Encarregado', made[0]['body'])
