@@ -1,0 +1,35 @@
+name: Release
+
+# Uma tag v1.2.3 publica uma versão no GitHub com a extensão do app Claude (.mcpb) anexada, para baixar e abrir.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: A versão da tag é a versão da ferramenta
+        run: test "v$(python -c 'import sys; sys.path.insert(0, "src"); import larga_meus_dados; print(larga_meus_dados.VERSION)')" = "$GITHUB_REF_NAME"
+      - name: Testes
+        run: python -m unittest
+      - name: Monta e confere a extensão
+        run: |
+          python tools/build_mcpb.py --manifest
+          python tools/build_mcpb.py
+          npx --yes @anthropic-ai/mcpb@2.1.2 validate dist/manifest.json
+      - name: Publica a versão com o .mcpb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.mcpb --title "larga-meus-dados $GITHUB_REF_NAME" --generate-notes

@@ -64,7 +64,7 @@ jobs:
       - name: No unused imports, undefined names or other mistakes pyflakes can see
         run: |
           python -m pip install --quiet pyflakes==3.4.0
-          python -m pyflakes larga_meus_dados.py src tests
+          python -m pyflakes larga_meus_dados.py src tests tools
 
   package:
     name: Package
@@ -96,3 +96,26 @@ jobs:
           cd "$RUNNER_TEMP"/sdist/*/
           python larga_meus_dados.py --help
           python -m unittest
+
+  extension:
+    name: Extensão do app Claude
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Monta o .mcpb e confere o manifesto com a ferramenta oficial
+        run: |
+          python tools/build_mcpb.py --manifest
+          python tools/build_mcpb.py
+          npx --yes @anthropic-ai/mcpb@2.1.2 validate dist/manifest.json
+          npx --yes @anthropic-ai/mcpb@2.1.2 info dist/*.mcpb
+      - name: O servidor de dentro do .mcpb responde, com os dados do formulário
+        run: |
+          mkdir "$RUNNER_TEMP/ext" && cd "$RUNNER_TEMP/ext" && unzip -q "$GITHUB_WORKSPACE"/dist/*.mcpb
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lmd_status","arguments":{}}}' \
+            | LMD_HOME="$RUNNER_TEMP/home" LMD_NOME="Ana Exemplo" LMD_EMAIL="ana@example.com" python -I larga_meus_dados.py mcp | grep -q 'Ana Exemplo'

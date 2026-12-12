@@ -170,6 +170,12 @@ def mcp_line(line):
 
 
 def mcp_serve():
+    # O app manda UTF-8. No Windows, sem isto, um "Brasília" chegaria como "BrasÃ­lia".
+    for stream in (sys.stdin, sys.stdout):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except (AttributeError, ValueError):
+            pass
     for line in filter(None, map(str.strip, sys.stdin)):
         answer = mcp_line(line)
         if answer is not None:
