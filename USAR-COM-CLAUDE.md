@@ -16,7 +16,7 @@ Escolha **um** jeito. Os seus dados ficam onde o script roda, então use sempre 
 
 ### a) No seu computador
 
-**Extensão (mais fácil).** Baixe o `.mcpb` na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest) e dê dois cliques nele, ou arraste-o para o app Claude para desktop. Preencha nome e e-mail na tela de instalação. Veja [COMECE-AQUI.md](COMECE-AQUI.md).
+**Extensão (mais fácil).** Baixe o `.mcpb` na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest) e arraste-o para dentro do app Claude para desktop (ou use Configurações → Extensões). Preencha nome e e-mail na tela de instalação. Passo a passo: [INSTALAR-EXTENSAO.md](INSTALAR-EXTENSAO.md). Veja [COMECE-AQUI.md](COMECE-AQUI.md).
 
 **Registro à mão, sem editar JSON.** Na pasta da ferramenta, rode:
 

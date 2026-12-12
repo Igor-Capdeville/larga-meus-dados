@@ -1,6 +1,7 @@
 name: Release
 
-# Uma tag v1.2.3 publica uma versão no GitHub com a extensão do app Claude (.mcpb) anexada, para baixar e abrir.
+# Uma tag v1.2.3 publica uma versão no GitHub com a extensão do app Claude (.mcpb) e o INSTALAR-EXTENSAO.md
+# anexados. As instruções de instalação também vão no texto da versão, logo acima do download.
 
 on:
   push:
@@ -29,7 +30,14 @@ jobs:
           python tools/build_mcpb.py --manifest
           python tools/build_mcpb.py
           npx --yes @anthropic-ai/mcpb@2.1.2 validate dist/manifest.json
-      - name: Publica a versão com o .mcpb
+      - name: Publica a versão com o .mcpb e as instruções
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.mcpb --title "larga-meus-dados $GITHUB_REF_NAME" --generate-notes
+        run: |
+          cp INSTALAR-EXTENSAO.md dist/INSTALAR-EXTENSAO.md
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file INSTALAR-EXTENSAO.md
+            gh release upload "$GITHUB_REF_NAME" dist/*.mcpb dist/INSTALAR-EXTENSAO.md --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.mcpb dist/INSTALAR-EXTENSAO.md --title "larga-meus-dados $GITHUB_REF_NAME" --notes-file INSTALAR-EXTENSAO.md
+          fi

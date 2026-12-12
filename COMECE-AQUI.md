@@ -11,7 +11,7 @@ O Claude conduz tudo para você: escreve as cartas, lê as respostas, cobra os p
    - Mac: baixe em [python.org](https://www.python.org/downloads/).
    - Linux: quase sempre já vem instalado.
 2. **Baixe a extensão:** o arquivo `larga-meus-dados-<versão>.mcpb` na [página da última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest).
-3. **Instale:** dê dois cliques no arquivo, ou arraste-o para a janela do app Claude para desktop. O app mostra uma tela de instalação. Preencha:
+3. **Instale:** abra o app Claude para desktop e arraste o arquivo para dentro da janela dele, ou use **Configurações → Extensões → Configurações avançadas → Instalar extensão…**. O app mostra uma tela de instalação. O passo a passo, com os problemas comuns, está em [INSTALAR-EXTENSAO.md](INSTALAR-EXTENSAO.md), que também vai junto do download. Preencha:
    - nome completo e e-mail (obrigatórios);
    - cidade e estado (opcionais).
    
@@ -63,6 +63,8 @@ py larga_meus_dados.py
 Isso abre um menu. Siga os itens na ordem; o passo a passo está em [COMO-USAR.md](COMO-USAR.md).
 
 ## Problemas comuns
+
+**O Windows pergunta com qual aplicativo abrir o arquivo `.mcpb`.** Feche essa janela sem escolher nada. Com o app Claude da Microsoft Store, o Windows não associa o arquivo ao app. Arraste o arquivo para dentro da janela do Claude, ou instale pelo menu de Extensões. Veja [INSTALAR-EXTENSAO.md](INSTALAR-EXTENSAO.md).
 
 **"python" abre a Microsoft Store ou diz que não existe (Windows).** O Windows tem um atalho com esse nome que só leva à Store. Use `py` no lugar de `python`. Se nem `py` existir, instale o Python pelo passo 1 do Caminho 1.
 

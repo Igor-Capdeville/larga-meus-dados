@@ -36,7 +36,7 @@ def manifest():
         'author': {'name': 'Igor Capdeville', 'url': 'https://github.com/Igor-Capdeville'},
         'repository': {'type': 'git', 'url': 'https://github.com/Igor-Capdeville/larga-meus-dados'},
         'homepage': 'https://github.com/Igor-Capdeville/larga-meus-dados',
-        'documentation': 'https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/COMECE-AQUI.md',
+        'documentation': 'https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/INSTALAR-EXTENSAO.md',
         'support': 'https://github.com/Igor-Capdeville/larga-meus-dados/issues',
         'license': 'MIT',
         'keywords': ['lgpd', 'privacidade', 'data brokers', 'brasil'],
@@ -63,7 +63,7 @@ def manifest():
 
 def files():
     yield ROOT / 'larga_meus_dados.py'
-    for name in ('LICENSE', 'README.md', 'COMECE-AQUI.md', 'policy.md'):
+    for name in ('LICENSE', 'README.md', 'COMECE-AQUI.md', 'INSTALAR-EXTENSAO.md', 'policy.md'):
         if (ROOT / name).exists():
             yield ROOT / name
     for path in sorted((ROOT / 'src' / 'larga_meus_dados').rglob('*')):

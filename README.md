@@ -27,7 +27,7 @@ Só isso. Sem conta, sem assinatura, sem IA obrigatória.
 
 ## Como usar
 
-> **Primeira vez?** Comece por [COMECE-AQUI.md](COMECE-AQUI.md): a extensão do app Claude se instala com dois cliques. O passo a passo sem IA está em [COMO-USAR.md](COMO-USAR.md).
+> **Primeira vez?** Comece por [COMECE-AQUI.md](COMECE-AQUI.md): a extensão do app Claude se instala arrastando um arquivo para o app. O passo a passo sem IA está em [COMO-USAR.md](COMO-USAR.md).
 >
 > No Windows, use `py` no lugar de `python` nos comandos abaixo: `python` às vezes abre a Microsoft Store.
 
@@ -186,7 +186,7 @@ O comando `mais` mostra, para quem mora no Brasil:
 
 ## Usar com a sua IA
 
-> **Com o Claude:** a extensão (`.mcpb`, na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest)) se instala com dois cliques. O comando `conectar-claude` registra a ferramenta à mão. A conexão pelo SSH até o seu servidor, a skill pronta e a agenda de prazos estão em [USAR-COM-CLAUDE.md](USAR-COM-CLAUDE.md).
+> **Com o Claude:** a extensão (`.mcpb`, na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest)) se instala arrastando o arquivo para o app ([INSTALAR-EXTENSAO.md](INSTALAR-EXTENSAO.md)). O comando `conectar-claude` registra a ferramenta à mão. A conexão pelo SSH até o seu servidor, a skill pronta e a agenda de prazos estão em [USAR-COM-CLAUDE.md](USAR-COM-CLAUDE.md).
 
 A ferramenta também é um servidor MCP. Em outro app de IA, adicione isto às configurações de MCP, com o caminho real do arquivo:
 

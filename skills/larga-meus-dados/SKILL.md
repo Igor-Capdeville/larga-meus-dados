@@ -11,7 +11,7 @@ Fale com a pessoa em português do Brasil, de forma curta e direta.
 
 ## Antes de tudo: as ferramentas estão aí?
 
-Procure as ferramentas `lmd_status`, `lmd_routine`, `lmd_read_reply`, `lmd_deadlines` e as outras `lmd_*`. Se não estiverem disponíveis, não tente imitar a ferramenta (escrever cartas à mão, inventar referências): o histórico de pedidos ficaria em dois lugares. Diga que o servidor MCP não está conectado e aponte o guia https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/COMECE-AQUI.md. O caminho mais fácil é a extensão `.mcpb`, que se instala com dois cliques. Sem a extensão, o comando `py larga_meus_dados.py conectar-claude` registra a ferramenta no app. Se a pessoa já registrou e as ferramentas não aparecem, há três causas comuns, nesta ordem:
+Procure as ferramentas `lmd_status`, `lmd_routine`, `lmd_read_reply`, `lmd_deadlines` e as outras `lmd_*`. Se não estiverem disponíveis, não tente imitar a ferramenta (escrever cartas à mão, inventar referências): o histórico de pedidos ficaria em dois lugares. Diga que o servidor MCP não está conectado e aponte o guia https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/COMECE-AQUI.md. O caminho mais fácil é a extensão `.mcpb`: a pessoa arrasta o arquivo para a janela do app Claude, ou instala em Configurações → Extensões (o clique duplo no Windows costuma não funcionar com o app da Microsoft Store). Sem a extensão, o comando `py larga_meus_dados.py conectar-claude` registra a ferramenta no app. Se a pessoa já registrou e as ferramentas não aparecem, há três causas comuns, nesta ordem:
 - o app não foi fechado de verdade;
 - a conversa foi aberta antes do registro;
 - algo na instalação está faltando. O comando `py larga_meus_dados.py diagnostico` diz o quê.
