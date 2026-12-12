@@ -60,6 +60,8 @@ class ExtensionTests(FdbCase):
     def test_the_install_guide_goes_with_the_download(self):
         guide = (ROOT / 'INSTALAR-EXTENSAO.md').read_text(encoding='utf-8')
         self.assertIn('Selecione um aplicativo', guide, 'the Windows "which app?" question is answered')
-        self.assertIn('INSTALAR-EXTENSAO.md', (ROOT / '.github' / 'workflows' / 'release.yml').read_text(encoding='utf-8'))
+        workflow = ROOT / '.github' / 'workflows' / 'release.yml'
+        if workflow.exists():  # o pacote de código-fonte não leva os workflows
+            self.assertIn('INSTALAR-EXTENSAO.md', workflow.read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as place:
             self.assertIn('INSTALAR-EXTENSAO.md', zipfile.ZipFile(builder().build(Path(place) / 'x.mcpb')).namelist())
