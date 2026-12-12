@@ -67,8 +67,8 @@ class ClaudeAppTests(FdbCase):
         self.assertEqual(entry['env'], {'LMD_HOME': self.folder.name})
 
     def test_the_store_alias_is_recognised(self):
-        self.assertTrue(claude_app.store_alias(r'C:\Users\Ana\AppData\Local\Microsoft\WindowsApps\python.exe'))
-        self.assertFalse(claude_app.store_alias(r'C:\Users\Ana\AppData\Local\Python\pythoncore-3.14-64\python.exe'))
+        self.assertTrue(claude_app.store_alias(r'D:\Perfil\Local\Microsoft\WindowsApps\python.exe'))
+        self.assertFalse(claude_app.store_alias(r'D:\Perfil\Local\Python\pythoncore-3.14-64\python.exe'))
 
     def test_the_command(self):
         file = self.home / claude_app.FILE
