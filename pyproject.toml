@@ -48,7 +48,7 @@ replacement = '](https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/\
 
 # O arquivo de código-fonte leva o iniciador e os testes, para quem empacota poder rodar e conferir.
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "tests", "larga_meus_dados.py", "README.md", "LICENSE", "policy.md"]
+only-include = ["src", "tests", "tools", "larga_meus_dados.py", "README.md", "LICENSE", "policy.md", "COMECE-AQUI.md"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/larga_meus_dados"]
