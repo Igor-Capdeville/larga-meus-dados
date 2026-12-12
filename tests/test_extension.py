@@ -56,3 +56,10 @@ class ExtensionTests(FdbCase):
         with mock.patch.dict(os.environ, {'LMD_NOME': 'Ana Exemplo', 'LMD_EMAIL': 'ana@example.com', 'LMD_CIDADE': '', 'LMD_ESTADO': '${user_config.estado}'}):
             profile = storage.load()['profile']
         self.assertEqual((profile['name'], profile['city'], profile['region']), ('Ana Exemplo', 'Recife', ''))
+
+    def test_the_install_guide_goes_with_the_download(self):
+        guide = (ROOT / 'INSTALAR-EXTENSAO.md').read_text(encoding='utf-8')
+        self.assertIn('Selecione um aplicativo', guide, 'the Windows "which app?" question is answered')
+        self.assertIn('INSTALAR-EXTENSAO.md', (ROOT / '.github' / 'workflows' / 'release.yml').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as place:
+            self.assertIn('INSTALAR-EXTENSAO.md', zipfile.ZipFile(builder().build(Path(place) / 'x.mcpb')).namelist())
