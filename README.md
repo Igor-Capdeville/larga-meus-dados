@@ -20,14 +20,16 @@ Esta é a **edição brasileira** do projeto [f*ck_data_brokers](https://github.
 
 ## O que você precisa
 
-- Python 3.8 ou mais novo. Confira com `python --version`. Se não tiver, baixe de graça em [python.org](https://www.python.org/downloads/).
+- Python 3.8 ou mais novo. Confira com `python --version` (no Windows, `py --version`). Se não tiver, baixe de graça em [python.org](https://www.python.org/downloads/).
 - Um e-mail. Um gratuito serve. (Melhor ainda: crie um só para isso.)
 
 Só isso. Sem conta, sem assinatura, sem IA obrigatória.
 
 ## Como usar
 
-> **Primeira vez?** Veja o passo a passo completo em [COMO-USAR.md](COMO-USAR.md).
+> **Primeira vez?** Comece por [COMECE-AQUI.md](COMECE-AQUI.md): a extensão do app Claude se instala com dois cliques. O passo a passo sem IA está em [COMO-USAR.md](COMO-USAR.md).
+>
+> No Windows, use `py` no lugar de `python` nos comandos abaixo: `python` às vezes abre a Microsoft Store.
 
 Baixe o ZIP (botão verde **Code**, depois **Download ZIP**), descompacte, abra um terminal nessa pasta e rode:
 
@@ -184,9 +186,9 @@ O comando `mais` mostra, para quem mora no Brasil:
 
 ## Usar com a sua IA
 
-> **Com o Claude:** conexão local ou pelo SSH até o seu servidor, a skill pronta e a agenda de prazos estão em [USAR-COM-CLAUDE.md](USAR-COM-CLAUDE.md).
+> **Com o Claude:** a extensão (`.mcpb`, na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest)) se instala com dois cliques. O comando `conectar-claude` registra a ferramenta à mão. A conexão pelo SSH até o seu servidor, a skill pronta e a agenda de prazos estão em [USAR-COM-CLAUDE.md](USAR-COM-CLAUDE.md).
 
-A ferramenta também é um servidor MCP. Adicione isto às configurações de MCP do seu app de IA, com o caminho real do arquivo:
+A ferramenta também é um servidor MCP. Em outro app de IA, adicione isto às configurações de MCP, com o caminho real do arquivo:
 
 ```json
 {

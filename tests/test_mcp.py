@@ -111,3 +111,25 @@ class McpTests(FdbCase):
         self.assertEqual(after['requests'][draft['ref']]['state'], 'sent')
         self.assertEqual(after['requests'][form_req['ref']]['state'], 'draft')
         self.assertTrue(any('Lembrete enviado.' in entry for entry in after['requests'][ref]['log']))
+
+
+class OutboxTests(FdbCase):
+    def call(self, tool, **args):
+        result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': tool, 'arguments': args}})['result']
+        return result['isError'], result['content'][0]['text']
+
+    def test_the_outbox_lists_what_waits_and_gives_one_text_at_a_time(self):
+        self.person()
+        made = tracker.prepare(self.state, 2)
+        storage.save(self.state)
+        failed, text = self.call('lmd_outbox')
+        out = json.loads(text)
+        self.assertFalse(failed)
+        self.assertEqual(out['waiting'], 2)
+        self.assertTrue(all('body' not in item and item['ref'] in item['subject'] for item in out['emails']))
+        failed, text = self.call('lmd_outbox', ref=made[0]['ref'])
+        one = json.loads(text)['emails']
+        self.assertEqual(len(one), 1)
+        self.assertIn(made[0]['ref'], one[0]['body'])
+        self.assertTrue(self.call('lmd_outbox', ref='req-00000000')[0])
+        self.assertEqual({r['state'] for r in storage.load()['requests'].values()}, {'draft'}, 'looking sends and records nothing')

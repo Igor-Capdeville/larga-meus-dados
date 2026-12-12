@@ -1,6 +1,8 @@
 # Como usar o larga-meus-dados
 
-Um passo a passo do zero, sem precisar saber programar.
+Um passo a passo do zero, pelo menu, sem precisar saber programar. Para usar com o Claude, veja [COMECE-AQUI.md](COMECE-AQUI.md).
+
+> **No Windows**, use `py` no lugar de `python` em todos os comandos: `python` às vezes abre a Microsoft Store em vez do Python.
 
 ## 1. Baixe a ferramenta
 
@@ -19,7 +21,9 @@ Você só precisa do **Python 3.8 ou mais novo**. Confira com:
 python --version
 ```
 
-Se não tiver, baixe de graça em [python.org](https://www.python.org/downloads/). Não há mais nada para instalar.
+Se não tiver, baixe de graça em [python.org](https://www.python.org/downloads/) (no Windows, também dá com `winget install Python.Python.3.12`). Não há mais nada para instalar.
+
+Se algo não funcionar, rode `python larga_meus_dados.py diagnostico`: ele diz numa linha por peça o que falta.
 
 ## 2. Abra o menu
 

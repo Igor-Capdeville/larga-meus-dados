@@ -11,7 +11,10 @@ Fale com a pessoa em português do Brasil, de forma curta e direta.
 
 ## Antes de tudo: as ferramentas estão aí?
 
-Procure as ferramentas `lmd_status`, `lmd_routine`, `lmd_read_reply`, `lmd_deadlines` e as outras `lmd_*`. Se não estiverem disponíveis, não tente imitar a ferramenta (escrever cartas à mão, inventar referências): o histórico de pedidos ficaria em dois lugares. Diga que o servidor MCP não está conectado e aponte o guia `USAR-COM-CLAUDE.md` do repositório (conexão local ou pelo SSH até o servidor): https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/USAR-COM-CLAUDE.md
+Procure as ferramentas `lmd_status`, `lmd_routine`, `lmd_read_reply`, `lmd_deadlines` e as outras `lmd_*`. Se não estiverem disponíveis, não tente imitar a ferramenta (escrever cartas à mão, inventar referências): o histórico de pedidos ficaria em dois lugares. Diga que o servidor MCP não está conectado e aponte o guia https://github.com/Igor-Capdeville/larga-meus-dados/blob/main/COMECE-AQUI.md. O caminho mais fácil é a extensão `.mcpb`, que se instala com dois cliques. Sem a extensão, o comando `py larga_meus_dados.py conectar-claude` registra a ferramenta no app. Se a pessoa já registrou e as ferramentas não aparecem, há três causas comuns, nesta ordem:
+- o app não foi fechado de verdade;
+- a conversa foi aberta antes do registro;
+- algo na instalação está faltando. O comando `py larga_meus_dados.py diagnostico` diz o quê.
 
 Comece sempre por `lmd_status`. Se ele disser que falta o perfil, peça nome, e-mail e cidade à pessoa e use `lmd_setup` (com `place: brazil` para quem mora no Brasil). Nunca invente esses dados: uma carta com nome ou e-mail errado vai para dezenas de empresas e não dá para desfazer.
 
@@ -28,7 +31,13 @@ Quando a pessoa pedir a rotina ("roda a rotina", "como estão meus pedidos", ou 
 5. `lmd_deadlines` e a sincronia com o Google Agenda (seção abaixo), se a pessoa usa o Agenda.
 6. Escreva o resumo (formato abaixo).
 
-**Envio.** Se o servidor da pessoa já envia sozinho (`[rotina] enviar_automaticamente = sim` no `config.ini`), não envie de novo. Caso contrário, mostre o que está esperando envio e pergunte antes de chamar `lmd_send`. Uma carta enviada não volta, e ela leva o nome da pessoa: a decisão é dela. Se ela não tiver senha de app, a página de envio (`send_page`) resolve com um clique por carta, e depois você registra com `lmd_mark_sent`.
+**Envio.** Se o servidor da pessoa já envia sozinho (`[rotina] enviar_automaticamente = sim` no `config.ini`), não envie de novo. Caso contrário, mostre o que está esperando envio e pergunte como ela prefere enviar. Uma carta enviada não volta, e ela leva o nome da pessoa: a decisão é dela.
+
+- **Rascunhos no e-mail dela (padrão quando há conector do Gmail).** Use `lmd_outbox` para listar o que espera envio. Depois chame `lmd_outbox` com `ref`, um pedido por vez, para pegar o texto completo. Crie um rascunho por e-mail com o endereço e o assunto exatamente como vieram, porque o código `[req-...]` no assunto liga a resposta ao pedido. Criar rascunho não envia nada. Avise quando um item vier com `check_address`: ele foi adicionado por um assistente, e a pessoa deve conferir o endereço antes de enviar.
+- **Página de envio** (`send_page`): um clique por carta, sem configurar nada.
+- **`lmd_send`**: só com a senha de app configurada, e só depois de a pessoa confirmar.
+
+Em todos os casos, chame `lmd_mark_sent` só depois de a pessoa dizer que enviou. É isso que começa a contar os prazos. Para respostas e lembretes, use `REF:LABEL`.
 
 ## Lendo as respostas das empresas
 
