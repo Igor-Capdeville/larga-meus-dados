@@ -16,25 +16,38 @@ Escolha **um** jeito. Os seus dados ficam onde o script roda, então use sempre 
 
 ### a) No seu computador
 
-**App Claude para desktop.** Abra Configurações → Desenvolvedor → Editar configuração. Isso abre o `claude_desktop_config.json`. Acrescente, com o caminho real da pasta:
+**Extensão (mais fácil).** Baixe o `.mcpb` na [última versão](https://github.com/Igor-Capdeville/larga-meus-dados/releases/latest) e dê dois cliques nele, ou arraste-o para o app Claude para desktop. Preencha nome e e-mail na tela de instalação. Veja [COMECE-AQUI.md](COMECE-AQUI.md).
+
+**Registro à mão, sem editar JSON.** Na pasta da ferramenta, rode:
+
+```
+py larga_meus_dados.py conectar-claude
+```
+
+No Mac e no Linux, use `python3` no lugar de `py`. O comando acha o arquivo de configuração do app, inclusive o da versão da Microsoft Store, e guarda uma cópia do arquivo antigo. Ele mantém os outros servidores e registra o Python de verdade. Depois:
+1. Saia do app de verdade. No Windows, clique com o botão direito no ícone perto do relógio e escolha Sair; no Mac, use Cmd+Q.
+2. Abra o app de novo.
+3. Comece uma **conversa nova**.
+
+Se não funcionar, rode `py larga_meus_dados.py diagnostico`.
+
+Prefere editar à mão? O arquivo é o `claude_desktop_config.json`. Use o caminho completo do Python (no Windows, o resultado de `py -c "import sys; print(sys.executable)"`):
 
 ```json
 {
   "mcpServers": {
     "larga-meus-dados": {
-      "command": "python",
+      "command": "/caminho/completo/do/python",
       "args": ["/caminho/para/larga-meus-dados/larga_meus_dados.py", "mcp"]
     }
   }
 }
 ```
 
-Feche e abra o app de novo.
-
 **Claude Code:**
 
 ```
-claude mcp add larga-meus-dados -- python /caminho/para/larga-meus-dados/larga_meus_dados.py mcp
+claude mcp add larga-meus-dados -- python3 /caminho/para/larga-meus-dados/larga_meus_dados.py mcp
 ```
 
 ### b) No seu servidor, pelo SSH (recomendado se a rotina já roda lá)
@@ -83,7 +96,7 @@ cp -r skills/larga-meus-dados ~/.claude/skills/
 
 ## 3. Conectores (opcionais)
 
-- **Gmail:** com ele, o Claude procura as respostas das empresas (assuntos com `req-`) direto na sua caixa, sem senha de app. Ative nos conectores do app Claude.
+- **Gmail:** com ele, o Claude procura as respostas das empresas (assuntos com `req-`) direto na sua caixa, sem senha de app. Ele também cria as cartas como **rascunhos** no seu Gmail, e você só aperta enviar. Ative nos conectores do app Claude.
 - **Google Agenda:** com ele, o Claude cria um evento de dia inteiro no prazo de cada pedido e os mantém em dia. Os eventos dele levam o marcador `[larga-meus-dados:...]` na descrição; nada que você criou é tocado. Sem o conector, importe o arquivo `prazos.ics`.
 
 ## 4. Rotina semanal com o Claude (opcional)

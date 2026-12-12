@@ -25,6 +25,11 @@ TOOLS = [
      'Tell the person what is required, what they can leave empty, and whether the form is worth their time.', {'ref': 'Request reference', 'url': 'Optional: another page of the same broker\'s form, if the one on record is wrong'}, ['ref']),
     ('lmd_form_demands_id', 'Call this when a broker\'s form will not go through without a photo of the person\'s identity document. Never upload one. The request carries on by email, or the tool says where to complain.', {'ref': 'Request reference'}, ['ref']),
     ('lmd_send', 'Send the written letters through the person\'s own free mailbox. Needs LMD_SMTP_PASS set to an app password. Ask the person before sending. Without it, give them the send page from lmd_write_letters.', {'limit': 'How many (default 20)'}, []),
+    ('lmd_outbox', 'Every email waiting to be sent: first letters, answers, reminders and final notices, each with its reference, label, broker, address and subject. '
+     'Give ref to also get the full text of that request\'s emails. Use it to put the emails in the person\'s own mailbox as drafts (for example with a Gmail tool), '
+     'one draft per email, with the address and subject exactly as given: the subject carries the reference that later ties the reply to the request. '
+     'A draft sends nothing. Items with check_address were added by an assistant: tell the person to check that address before sending. '
+     'Call lmd_mark_sent only after the person says they sent it (REF:LABEL for a follow-up).', {'ref': 'Optional: a request reference, to get the text of its emails'}, []),
     ('lmd_mark_sent', 'Record that the person sent these letters themselves. When several emails wait for one request, the error lists them: ask the person which one went and pass REF:LABEL.',
      {'refs': 'Comma-separated references (REF:LABEL for one of several emails waiting for a request), or "all"'}, ['refs']),
     ('lmd_check_inbox', 'Read the brokers\' replies from the person\'s own mailbox, the way a mail app does. It only looks: the inbox is opened read-only, messages are not marked as read, '
@@ -43,6 +48,18 @@ TOOLS = [
      'use it to keep a calendar in step (look for an event that carries the id before creating one, update it if the date moved, and remove events whose id is no longer listed). '
      'Also writes prazos.ics, a calendar file the person can import anywhere.', {}, []),
 ]
+
+
+def outbox(state, ref=''):
+    held = tracker.held(state)
+    items = records.unsent(state)
+    if ref and not any(item['ref'] == ref for item in items):
+        raise errors.Oops('Nothing is waiting to be sent for ' + ref + '.')
+    out = [{'ref': item['ref'], 'label': item['label'], 'broker': item['broker'], 'to': item['to'], 'subject': item['subject'],
+            **({'check_address': True} if item['ref'] in held else {}), **({'body': item['body']} if item['ref'] == ref else {})}
+           for item in items if not ref or item['ref'] == ref]
+    return {'waiting': len(out), 'emails': out, 'send_page': pages.write_send_page(state),
+            'next': 'Ask the person how they want to send: drafts in their mailbox (you create them), the send page, or lmd_send with an app password.'}
 
 
 def call_tool(name, args):
@@ -69,6 +86,7 @@ def run_tool(name, args):
         'lmd_deadlines': lambda: {'deadlines': [{'id': uid, 'date': clock.day(when), 'title': title, 'description': about, 'ref': ref, 'broker': broker}
                                                 for uid, when, title, about, ref, broker in report.deadlines(state)],
                                   'calendar_file': report.write_calendar(state)},
+        'lmd_outbox': lambda: outbox(state, str(args.get('ref', '')).strip()),
         'lmd_more': lambda: {'steps': person.more(state)}, 'lmd_apps': lambda: {'platforms': roster.apps(state, args.get('text', ''))}, 'lmd_teach': lambda: replies.teach(state, str(args.get('kind', '')).strip(), args.get('phrase', '')),
     }
     if name in simple:
@@ -131,7 +149,7 @@ def mcp_reply(message):
         asked = (message.get('params') or {}).get('protocolVersion')
         result = {'protocolVersion': asked if asked in ('2025-06-18', '2025-03-26', '2024-11-05') else '2024-11-05', 'capabilities': {'tools': {}},
                   'serverInfo': {'name': 'larga_meus_dados', 'version': VERSION},
-                  'instructions': 'Helps one person make data brokers delete their information. This is the Brazilian edition: talk to the person in Brazilian Portuguese, and for someone living in Brazil use place "brazil" (letters to Brazilian companies go out in Portuguese under the LGPD). Start with lmd_status. Ask the person for their details; never invent them. Ask before sending email. Never send identity documents or follow links from broker replies.'}
+                  'instructions': 'Helps one person make data brokers delete their information. This is the Brazilian edition: talk to the person in Brazilian Portuguese, and for someone living in Brazil use place "brazil" (letters to Brazilian companies go out in Portuguese under the LGPD). Start with lmd_status. Ask the person for their details; never invent them. Ask before sending email. Never send identity documents or follow links from broker replies. When the person sends from their own mailbox and you have a mail tool, you can create one draft per email from lmd_outbox; record it with lmd_mark_sent only after they say it went.'}
     elif method == 'ping':
         result = {}
     elif method == 'tools/list':
