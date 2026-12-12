@@ -29,7 +29,7 @@ class FdbCase(unittest.TestCase):
         env = mock.patch.dict(os.environ, {'LMD_HOME': self.folder.name})
         env.start()
         self.addCleanup(env.stop)
-        for key in ('LMD_SMTP_HOST', 'LMD_SMTP_PORT', 'LMD_SMTP_SSL', 'LMD_SMTP_PASS', 'LMD_SMTP_USER', 'LMD_IMAP_HOST'):
+        for key in ('LMD_SMTP_HOST', 'LMD_SMTP_PORT', 'LMD_SMTP_SSL', 'LMD_SMTP_PASS', 'LMD_SMTP_USER', 'LMD_IMAP_HOST', 'LMD_NOME', 'LMD_EMAIL', 'LMD_CIDADE', 'LMD_ESTADO', 'LMD_ALCANCE'):
             os.environ.pop(key, None)
         self.state = storage.load()
         # The tests build their own lists; the platform file shipped with the tool is used only by the tests that say so.

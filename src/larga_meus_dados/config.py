@@ -97,8 +97,19 @@ def read():
     return parser
 
 
+# Seus dados e o alcance também podem vir de variáveis de ambiente, e então valem mais que o config.ini. É assim que
+# a extensão do app Claude passa o que a pessoa digitou no formulário dela.
+FROM_ENVIRONMENT = {('voce', 'nome'): 'LMD_NOME', ('voce', 'email'): 'LMD_EMAIL', ('voce', 'cidade'): 'LMD_CIDADE', ('voce', 'estado'): 'LMD_ESTADO',
+                    ('empresas', 'alcance'): 'LMD_ALCANCE'}
+
+
+def from_environment(section, key):
+    value = os.environ.get(FROM_ENVIRONMENT.get((section, key), ''), '').strip()
+    return '' if value.startswith('${') else value  # um campo opcional que o app deixou sem substituir é um campo vazio
+
+
 def text(section, key, default=''):
-    value = read().get(section, key, fallback='')
+    value = from_environment(section, key) or read().get(section, key, fallback='')
     return value.strip() if value and value.strip() else default
 
 
@@ -171,7 +182,7 @@ ENVIRONMENT = {('email', 'servidor_smtp'): 'LMD_SMTP_HOST', ('email', 'porta_smt
 def apply(state):
     """Põe o config em prática sobre o estado: os seus dados, as empresas a pular, os vendedores de contatos
     profissionais e as opções de e-mail. Sem config.ini, não muda nada."""
-    if not path().exists():
+    if not path().exists() and not any(from_environment(*option) for option in FROM_ENVIRONMENT):
         return state
     from . import person, roster, tracker  # aqui dentro: estes módulos usam o estado, que usa este
     for (section, key), variable in ENVIRONMENT.items():
@@ -202,6 +213,7 @@ def apply(state):
 
 def only_home_country():
     value = text('empresas', 'alcance', 'todas').lower()
+    value = 'brasil' if value in YES else 'todas' if value in NO else value  # a extensão manda verdadeiro ou falso
     if value not in ('brasil', 'todas'):
         raise errors.Oops('No arquivo de configuração, [empresas] alcance precisa ser brasil ou todas, e está "' + value + '".')
     return value == 'brasil'
