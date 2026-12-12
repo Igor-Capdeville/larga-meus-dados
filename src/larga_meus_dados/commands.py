@@ -393,11 +393,49 @@ def do_checkform(state, ref, url=''):
             print('  ' + {'yes': 'obrigatório', 'sometimes': 'às vezes   ', 'no': 'opcional   '}[field['required']] + '  ' + field['label'] + ('  (' + formcheck.ASK_WORDS.get(field['asks'], field['asks']) + ')' if field['asks'] else ''))
 
 
-def do_config(state=None):
+QUESTIONS = [(('voce', 'nome'), 'Seu nome completo', ''), (('voce', 'email'), 'Seu e-mail (as empresas respondem aqui)', ''),
+             (('voce', 'cidade'), 'Cidade (opcional)', ''), (('voce', 'estado'), 'Estado, como DF ou SP (opcional)', ''),
+             (('empresas', 'alcance'), 'Só empresas brasileiras? (s/n)', 's'), (('rotina', 'enviar_automaticamente'), 'O "auto" deve enviar as cartas sozinho? Precisa da senha de app (s/n)', 'n')]
+
+
+def do_config(state=None, questions=None):
+    """Sem perguntas (ou sem alguém no teclado), só cria o modelo comentado. Com perguntas, grava as respostas nele."""
+    if questions is None:
+        questions = sys.stdin.isatty()
     file, made = config.create()
-    print(('Criei o arquivo de configuração: ' if made else 'O arquivo de configuração já existe: ') + str(file)
-          + '\nAbra num editor de texto. Cada opção está explicada nele; tire o # da frente para usar.'
-          + '\nA senha de app nunca vai nele: use a variável de ambiente LMD_SMTP_PASS. Veja AUTOMACAO.md.')
+    if not questions:
+        print(('Criei o arquivo de configuração: ' if made else 'O arquivo de configuração já existe: ') + str(file)
+              + '\nAbra num editor de texto. Cada opção está explicada nele; tire o # da frente para usar.'
+              + '\nA senha de app nunca vai nele: use a variável de ambiente LMD_SMTP_PASS. Veja AUTOMACAO.md.')
+        return
+    print('Vou fazer algumas perguntas e gravar as respostas em ' + str(file) + '. Enter mantém o valor entre colchetes.')
+    values = {}
+    for (section, key), label, default in QUESTIONS:
+        current = config.text(section, key)
+        if key == 'alcance':
+            current = {'brasil': 's', 'todas': 'n'}.get(current, default)
+        elif key == 'enviar_automaticamente':
+            current = 's' if config.flag(section, key) else default
+        while True:
+            answer = prompts.ask(label, current or default).strip()
+            if key in ('alcance', 'enviar_automaticamente'):
+                if answer.lower() not in config.YES + config.NO:
+                    print('Responda s ou n.')
+                    continue
+                yes = answer.lower() in config.YES
+                answer = ('brasil' if yes else 'todas') if key == 'alcance' else ('sim' if yes else 'nao')
+            elif key == 'email' and answer and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', answer):
+                print('Isso não parece um endereço de e-mail.')
+                continue
+            elif key in ('nome', 'email') and not answer:
+                print('Este é obrigatório.')
+                continue
+            break
+        values[(section, key)] = answer
+    config.set_values(values)
+    print('Gravado em ' + str(file) + '. Para conferir tudo: diagnostico')
+    if values[('rotina', 'enviar_automaticamente')] == 'sim':
+        print('Para enviar sozinho, a ferramenta precisa da senha de app na variável LMD_SMTP_PASS. Veja AUTOMACAO.md.')
 
 
 def do_connect_claude(undo=False):

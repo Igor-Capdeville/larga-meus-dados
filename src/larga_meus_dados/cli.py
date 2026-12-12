@@ -33,7 +33,7 @@ COMMANDS = [
     ('update', 'qual é esta versão e como obter uma mais nova; não muda nada sozinha', []),
     ('doctor', 'conferir cada peça (Python, config, app Claude, pedidos) e dizer o que falta; só lê', []),
     ('connect-claude', 'ligar a ferramenta ao app Claude para desktop: acha o arquivo de configuração certo e registra o servidor MCP', [('--undo', dict(action='store_true', help='tirar o registro'))]),
-    ('config', 'cria o arquivo de configuração config.ini, comentado, se ainda não existir', []),
+    ('config', 'criar o config.ini respondendo a perguntas (sem perguntas: só o modelo comentado)', [('--no-questions', dict(action='store_true', help='só criar o modelo comentado, para editar à mão'))]),
     ('status', 'como está tudo', []), ('more', 'passos oficiais e gratuitos além dos data brokers', []), ('mcp', 'rodar como servidor MCP para a sua IA', []),
 ]
 
@@ -81,7 +81,7 @@ def run_cli(argv=None):
     if args.command == 'connect-claude':  # mexe só no arquivo do app Claude
         return commands.attempt(lambda: commands.do_connect_claude(args.undo))
     if args.command == 'config':  # só cria o arquivo; o estado não é lido
-        return commands.attempt(commands.do_config)
+        return commands.attempt(lambda: commands.do_config(questions=False if args.no_questions else None))
     try:
         with storage.one_at_a_time():
             return run_command(args)

@@ -8,6 +8,7 @@ A senha de app nunca fica aqui: só na variável de ambiente LMD_SMTP_PASS."""
 
 import configparser
 import os
+import re
 from pathlib import Path
 
 from . import errors
@@ -133,6 +134,33 @@ def create():
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(TEMPLATE, encoding='utf-8')
     return file, True
+
+
+def set_values(values):
+    """Grava opções no config.ini sem perder os comentários: a linha da opção (comentada ou não) passa a ter o valor
+    novo. values: {(seção, opção): texto}. Um texto vazio deixa a opção como está."""
+    create()
+    file = path()
+    lines = file.read_text(encoding='utf-8').splitlines()
+    for (section, key), value in values.items():
+        value = ' '.join(str(value).split())
+        if not value:
+            continue
+        if any(mark in value for mark in ('#', ';')):
+            raise errors.Oops('O valor de ' + key + ' não pode ter # nem ;.')
+        start = next((n for n, line in enumerate(lines) if line.strip() == '[' + section + ']'), None)
+        if start is None:
+            lines += ['', '[' + section + ']', key + ' = ' + value]
+            continue
+        end = next((n for n in range(start + 1, len(lines)) if lines[n].strip().startswith('[')), len(lines))
+        option = re.compile(r'^\s*#?\s*' + re.escape(key) + r'\s*=')
+        spot = next((n for n in range(start + 1, end) if option.match(lines[n])), None)
+        if spot is None:
+            lines.insert(start + 1, key + ' = ' + value)
+        else:
+            lines[spot] = key + ' = ' + value
+    file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return file
 
 
 # As opções de e-mail viram as variáveis de ambiente que a ferramenta já lia, sem passar por cima das que já existem.

@@ -156,3 +156,38 @@ class McpDeadlineTests(FdbCase):
         self.assertEqual(first['deadlines'], again['deadlines'])
         self.assertTrue(first['calendar_file'].endswith('prazos.ics'))
         self.assertIn('lmd_deadlines', [tool[0] for tool in mcp_server.TOOLS])
+
+
+class WizardTests(FdbCase):
+    def test_answers_go_into_the_file_and_the_comments_stay(self):
+        answers = iter(['Ana Exemplo', 'isto não', 'ana@example.com', 'Brasília', 'DF', 'talvez', 's', ''])
+        with mock.patch('larga_meus_dados.prompts.ask', lambda label, default='': next(answers) or default), contextlib.redirect_stdout(io.StringIO()):
+            commands.do_config(questions=True)
+        text = config.path().read_text(encoding='utf-8')
+        for line in ('nome = Ana Exemplo', 'email = ana@example.com', 'cidade = Brasília', 'estado = DF', 'alcance = brasil', 'enviar_automaticamente = nao'):
+            self.assertIn('\n' + line + '\n', text)
+        self.assertIn('LMD_SMTP_PASS', text, 'the explanations are kept')
+        self.assertTrue(config.only_home_country())
+        self.assertEqual(storage.load()['profile']['name'], 'Ana Exemplo')
+
+    def test_a_second_run_offers_what_is_there(self):
+        config.set_values({('voce', 'nome'): 'Ana Exemplo', ('voce', 'email'): 'ana@example.com', ('empresas', 'alcance'): 'todas'})
+        seen = []
+        with mock.patch('larga_meus_dados.prompts.ask', lambda label, default='': seen.append(default) or default), contextlib.redirect_stdout(io.StringIO()):
+            commands.do_config(questions=True)
+        self.assertEqual(seen[:2], ['Ana Exemplo', 'ana@example.com'])
+        self.assertEqual(seen[4], 'n', 'todas is offered as "not only Brazil"')
+        self.assertEqual(config.text('empresas', 'alcance'), 'todas')
+
+    def test_set_values_adds_missing_sections_and_refuses_comment_marks(self):
+        config.path().write_text('[voce]\nnome = Ana\n', encoding='utf-8')
+        config.set_values({('empresas', 'pular'): 'mailing, procob'})
+        self.assertEqual(config.words('empresas', 'pular'), ['mailing', 'procob'])
+        with self.assertRaises(errors.Oops):
+            config.set_values({('voce', 'nome'): 'Ana # Exemplo'})
+
+    def test_without_a_keyboard_only_the_template_is_made(self):
+        with mock.patch('sys.stdin.isatty', return_value=False), contextlib.redirect_stdout(io.StringIO()) as out:
+            commands.do_config()
+        self.assertIn('Criei o arquivo', out.getvalue())
+        self.assertIn('# nome = Seu Nome Completo', config.path().read_text(encoding='utf-8'))
